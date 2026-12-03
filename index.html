@@ -58,6 +58,23 @@ body:not(.playing) #touch{display:none!important;pointer-events:none!important}b
 </div>
 <button class="smallbtn" id="soundbtn">🔊 Sound an</button>
 <div id="start"><div class="box"><div style="font-size:42px">🏴‍☠️</div><h1>WGAME</h1><p>Willkommen in den Pirate Seas! Erkunde deine erste Insel, kämpfe gegen Strandbanditen und entdecke die Kraft deiner mystischen Frucht.</p><p><b>Gestalte deinen Piraten, bevor du startest!</b></p><div id="previewtag">WÄHLE DEINE SEITE</div><div id="factions"><button class="faction pirate" id="pirateSide"><span class="factionIcon">🏴‍☠️</span><strong>PIRATEN</strong><small>Kämpfe gegen die Marines! Gründe deine Crew und werde König der Piraten.</small><b>ALS PIRAT SPIELEN →</b></button><button class="faction marine" id="marineSide"><span class="factionIcon">⚓</span><strong>MARINES</strong><small>Jage die Piraten! Beschütze die Inseln und verdiene Kopfgeld.</small><b>ALS MARINE SPIELEN →</b></button></div><div id="previewtag">⚔ GESTALTE DEINEN CHARAKTER</div><div id="customize"><label>Jacke<select id="jacketChoice"><option value="68452f">Piratenbraun</option><option value="253e72">Marineblau</option><option value="8d2635">Karmesinrot</option><option value="292929">Schwarz</option><option value="d3a52e">Gold</option></select></label><label>Haare<select id="hairChoice"><option value="542414">Braun</option><option value="171717">Schwarz</option><option value="b98232">Blond</option><option value="9b3429">Rot</option><option value="e5e5e5">Silber</option></select></label><label>Hose<select id="pantsChoice"><option value="b8b9b5">Grau</option><option value="26364a">Dunkelblau</option><option value="252525">Schwarz</option><option value="b18b5d">Sandfarben</option></select></label><label>Haut<select id="skinChoice"><option value="e4c99c">Hell</option><option value="c58b61">Warm</option><option value="875638">Dunkel</option></select></label></div><div class="stat" style="margin-top:14px">3D-Browsergame · PC & iPad</div></div></div>
+<script>
+/* Startdiagnose: zeigt echte Safari-/JavaScript-Fehler statt einer schwarzen Seite */
+(function(){
+  function show(message){
+    var box=document.getElementById('startupError');
+    if(!box){
+      box=document.createElement('div');
+      box.id='startupError';
+      box.style.cssText='position:fixed;inset:12px;z-index:999999;background:#260b12;color:#fff;border:2px solid #ff6b6b;border-radius:14px;padding:18px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow:auto';
+      document.body.appendChild(box);
+    }
+    box.textContent='SPIEL-STARTFEHLER\n\n'+String(message)+'\n\nBitte mache einen Screenshot und schicke ihn mir.';
+  }
+  window.addEventListener('error',function(e){show((e.message||'Unbekannter Fehler')+(e.filename?'\nDatei: '+e.filename:'')+(e.lineno?'\nZeile: '+e.lineno:''));});
+  window.addEventListener('unhandledrejection',function(e){show('Ladefehler: '+(e.reason&&e.reason.message?e.reason.message:e.reason));});
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 // iPad/Safari zuverlässig als Touch-Gerät erkennen und Touch-Steuerung erzwingen.
