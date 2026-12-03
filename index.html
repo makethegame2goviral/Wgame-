@@ -33,8 +33,10 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,select,t
 document.addEventListener('copy',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()});
 // Pinch-Zoom nur auf der Spielflaeche sperren; HUD und Touch-Buttons bleiben bedienbar.
-document.querySelector('#game').addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-document.querySelector('#game').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+// iPad Safari: Zwei-Finger-Zoom verhindern, Ein-Finger-Touch bleibt fuer Spielsteuerung frei.
+document.addEventListener('touchmove',e=>{if(e.touches && e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false,capture:true});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false,capture:true});
 const touchUI=()=>{if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches){document.body.classList.add('ipad');const t=document.getElementById('touch');t.style.display='flex';t.style.visibility='visible';t.style.opacity='1';}};
 touchUI();
 const mount=document.getElementById('game');
