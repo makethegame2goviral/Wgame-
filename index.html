@@ -33,7 +33,8 @@ document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,select,t
 document.addEventListener('copy',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,select,textarea'))e.preventDefault()});
 const touchUI=()=>{if(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches){document.body.classList.add('ipad');const t=document.getElementById('touch');t.style.display='flex';t.style.visibility='visible';t.style.opacity='1';}};
-touchUI();\nconst mount=document.getElementById('game');
+touchUI();
+const mount=document.getElementById('game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9e8);scene.fog=new THREE.Fog(0x75c9e8,48,145);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
