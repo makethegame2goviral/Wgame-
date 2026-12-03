@@ -210,7 +210,8 @@ el('menuBack').addEventListener('click',()=>{menuInfo.style.display='none';gameM
 el('menuStats').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>📊 DEINE STATS</b><br>Level: '+level+'<br>HP: '+Math.ceil(hp)+' / 100<br>Energie: '+Math.ceil(energy)+' / 100<br>XP: '+xp+' / 100<br>Coins: '+coins+'<br>Besiegte Gegner: '+kills+'<br>Insel: '+(currentIsland===1?'Starter Island':'Palmenbucht')});
 el('menuBag').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🎒 RUCKSACK</b><br>🪙 Coins: '+coins+'<br>❤️ HP: '+Math.ceil(hp)+' / 100<br>⚡ Energie: '+Math.ceil(energy)+' / 100<br><span style="color:#a7f3d0">Dein Rucksack zeigt deine aktuellen Werte und Gegenstände.</span>'});
 el('menuShop').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 PIRATEN-SHOP</b><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">KAUFEN</button><span id="shopMessage"></span>';el('buyHealth').addEventListener('click',()=>{if(coins<50){el('shopMessage').textContent='Nicht genug Coins!';return}if(hp>=100){el('shopMessage').textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();el('shopMessage').textContent='Gekauft! HP vollständig aufgefüllt.'})});
-\n// Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
+
+// Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
 let lastTouchEnd=0;
 document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
