@@ -228,17 +228,49 @@ function spawnEnemy(x,z){
 }
 [[-7,0],[7,-3],[-10,8],[10,8],[0,-10],[-14,-3],[13,1]].forEach(p=>spawnEnemy(...p));[[68,0],[82,-3],[65,8],[85,8],[75,-10],[61,-3],[88,1]].forEach(p=>spawnEnemy(...p));
 const keys={};let joyX=0,joyY=0,walkPhase=0,moveAmount=0,currentIsland=1;let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,dashCD=0,dashTime=0,dashDir=new THREE.Vector3(),energy=100,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
+const fruitCatalog={
+ "Flamme":{rarity:"Selten",color:0xff6b22,range:13,damage:2.2,cooldown:5.5,desc:"Feuerwelle mit Flächenwirkung"},
+ "Eis":{rarity:"Episch",color:0x65dfff,range:11,damage:2.6,cooldown:6.5,desc:"Eisstoß, der Gegner einfriert"},
+ "Blitz":{rarity:"Legendär",color:0xffed55,range:15,damage:1.9,cooldown:4.8,desc:"Schneller Blitzschlag mit großer Reichweite"}
+};
+let ownedFruits=["Flamme"],equippedFruit="Flamme",fruitMastery={"Flamme":1};
 const el=id=>document.getElementById(id);
 function toast(t){el('toast').textContent=t;el('toast').style.opacity=1;toastTimer=1.7}
 function audio(freq=240,dur=.1){if(!sound)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
-function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill').style.width=Math.max(0,hp)+'%';el('hptext').textContent=Math.ceil(hp)+' / 100 HP';el('energyfill').style.width=energy+'%';el('energytext').textContent=Math.ceil(energy)+' / 100 ENERGY';el('xpfill').style.width=(xp/100*100)+'%';el('xptext').textContent=xp+' / 100 XP';el('coins').textContent='🪙 '+coins;el('kills').textContent='⚔ '+kills+' besiegt';el('islandname').textContent=currentIsland===1?'🌊 Starter Island':'🏝️ Eisinsel';el('questprogress').textContent=completed?'Quest abgeschlossen! ✓':'Fortschritt: '+quest+' / 3'}
+function saveGame(){try{localStorage.setItem('wgame-pirate-save-v2',JSON.stringify({hp,energy,xp,level,coins,kills,quest,completed,currentIsland,ownedFruits,equippedFruit,fruitMastery}))}catch(e){}}
+function loadGame(){try{const s=JSON.parse(localStorage.getItem('wgame-pirate-save-v2')||'null');if(!s)return;hp=Number(s.hp??100);energy=Number(s.energy??100);xp=Number(s.xp??0);level=Number(s.level??1);coins=Number(s.coins??0);kills=Number(s.kills??0);quest=Number(s.quest??0);completed=!!s.completed;currentIsland=s.currentIsland===2?2:1;ownedFruits=Array.isArray(s.ownedFruits)&&s.ownedFruits.length?s.ownedFruits.filter(f=>fruitCatalog[f]):["Flamme"];fruitMastery=s.fruitMastery&&typeof s.fruitMastery==="object"?s.fruitMastery:{"Flamme":1};equippedFruit=ownedFruits.includes(s.equippedFruit)?s.equippedFruit:ownedFruits[0];player.position.set(currentIsland===1?0:75,2.9,8)}catch(e){}}
+function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill').style.width=Math.max(0,hp)+'%';el('hptext').textContent=Math.ceil(hp)+' / 100 HP';el('energyfill').style.width=energy+'%';el('energytext').textContent=Math.ceil(energy)+' / 100 ENERGY';el('xpfill').style.width=(xp/100*100)+'%';el('xptext').textContent=xp+' / 100 XP';el('coins').textContent='🪙 '+coins;el('kills').textContent='⚔ '+kills+' besiegt';el('islandname').textContent=currentIsland===1?'🌊 Starter Island':'🏝️ Eisinsel';el('questprogress').textContent=completed?'Quest abgeschlossen! ✓':'Fortschritt: '+quest+' / 3';saveGame()}
 function reward(){coins+=75;xp+=40;completed=true;toast('QUEST ERFÜLLT! +75 COINS');audio(650,.25);while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level);audio(820,.35)}refresh()}
 function damageEnemy(e,d){e.hpval-=d;e.hit=.18;e.hp.scale.x=Math.max(0,e.hpval/e.max);e.hp.position.x=-(1-e.hp.scale.x)*.6;if(e.hpval<=0){e.alive=false;const respawnX=e.g.position.x,respawnZ=e.g.position.z;scene.remove(e.g);setTimeout(()=>spawnEnemy(respawnX,respawnZ),5000);kills++;coins+=15;xp+=18;if(!completed){quest++;if(quest>=3)reward()}while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level)}refresh();audio(380,.12)}}
 function useBoat(){if(!started)return;const center=currentIsland===1?0:75;const nearDock=Math.hypot(player.position.x-center,player.position.z+28)<10;if(!nearDock){toast('Gehe zum Boot am Steg!');return}currentIsland=currentIsland===1?2:1;player.position.set(currentIsland===1?0:75,2.9,-17);velocityY=0;dashTime=0;yaw=0;toast(currentIsland===2?'🚤 Willkommen auf der Eisinsel!':'🚤 Zurück zur Starter Island!');audio(620,.3);refresh()}
 el('boatbtn').addEventListener('click',useBoat);
 function nearestEnemy(range){let best=null,dist=range;for(const e of enemies){if(!e.alive)continue;const d=player.position.distanceTo(e.g.position);if(d<dist){dist=d;best=e}}return best}
 function dash(){if(!started||dashCD>0||energy<30)return;const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;dashDir.set(0,0,0).addScaledVector(f,forward).addScaledVector(r,side);if(dashDir.lengthSq()<.01)dashDir.copy(f);dashDir.normalize();energy-=30;dashCD=.8;dashTime=.22;toast('⚡ DASH!');audio(520,.1);refresh()}
-function attack(power=false){if(!started)return;if(power?powerCD>0:attackCD>0)return;const range=power?13:5.1;const target=nearestEnemy(range);if(power){powerCD=5.5;toast('🔥 FLAMMEN-FRACHT!');audio(120,.35);const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.22,8,48),mat(0xff8a26,.35,.2));ring.rotation.x=Math.PI/2;ring.position.copy(player.position);ring.position.y=2.4;scene.add(ring);let t=0;const grow=()=>{t++;ring.scale.setScalar(1+t*.13);ring.material.transparent=true;ring.material.opacity=1-t/24;if(t<24)requestAnimationFrame(grow);else scene.remove(ring)};grow();for(const e of enemies){if(e.alive&&player.position.distanceTo(e.g.position)<range)damageEnemy(e,2)}}else{attackCD=.48;punchSide=1-punchSide;punchAnim=.22;audio(260,.08);if(target){damageEnemy(target,1);toast('FAUST-TREFFER!')}}}
+function attack(power=false){
+ if(!started)return;
+ if(power){
+  const fruit=fruitCatalog[equippedFruit]||fruitCatalog["Flamme"];
+  if(powerCD>0)return;
+  powerCD=fruit.cooldown;
+  const mastery=fruitMastery[equippedFruit]||1;
+  const color=fruit.color;
+  toast("🍈 "+equippedFruit.toUpperCase()+"-FÄHIGKEIT!");
+  audio(equippedFruit==="Blitz"?760:equippedFruit==="Eis"?360:120,.28);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.24,10,56),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));
+  ring.rotation.x=Math.PI/2;ring.position.set(player.position.x,2.5,player.position.z);scene.add(ring);
+  const start=performance.now(),duration=520;
+  function animateFruit(){const t=Math.min(1,(performance.now()-start)/duration);ring.scale.setScalar(.8+t*(fruit.range/3.2));ring.material.opacity=1-t;if(t<1)requestAnimationFrame(animateFruit);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose()}}
+  animateFruit();
+  let hits=0;
+  for(const e of enemies){if(e.alive&&player.position.distanceTo(e.g.position)<fruit.range){damageEnemy(e,fruit.damage+Math.min(1.2,mastery*.035));hits++}}
+  fruitMastery[equippedFruit]=mastery+1;
+  if(hits>0)toast(equippedFruit+" trifft! Mastery "+fruitMastery[equippedFruit]);
+  saveGame();
+ }else{
+  if(attackCD>0)return;attackCD=.48;punchSide=1-punchSide;punchAnim=.22;audio(260,.08);
+  const target=nearestEnemy(5.1);if(target){damageEnemy(target,1);toast('FAUST-TREFFER!')}
+ }
+}
 function setMove(k,v){keys[k]=v}
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&onGround&&started){velocityY=8;onGround=false}if(e.code==='KeyQ')attack(true);if(e.code==='KeyE')dash();if(e.code==='KeyB')useBoat();if(e.code==='KeyF'||e.code==='Enter')attack(false)});
 document.addEventListener('keyup',e=>keys[e.code]=false);
@@ -294,7 +326,7 @@ for(let i=0;i<clouds.length;i++){clouds[i].position.x+=dt*(.45+(i%3)*.12);if(clo
 const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*10,player.position.y+6+pitch*9,player.position.z+Math.cos(yaw)*10);
 camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.6,player.position.z);
 renderer.render(scene,camera)}
-camera.position.set(0,9,20);camera.lookAt(0,3,0);refresh();animate();
+loadGame();camera.position.set(player.position.x,9,player.position.z+12);camera.lookAt(player.position.x,3,player.position.z);refresh();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 
 
@@ -302,8 +334,10 @@ const gameMenu=el('gameMenu'),menuInfo=el('menuInfo');
 el('gameMenuBtn').addEventListener('click',()=>{gameMenu.classList.toggle('open');menuInfo.style.display='none'});
 el('menuBack').addEventListener('click',()=>{menuInfo.style.display='none';gameMenu.classList.remove('open')});
 el('menuStats').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>📊 DEINE STATS</b><br>Level: '+level+'<br>HP: '+Math.ceil(hp)+' / 100<br>Energie: '+Math.ceil(energy)+' / 100<br>XP: '+xp+' / 100<br>Coins: '+coins+'<br>Besiegte Gegner: '+kills+'<br>Insel: '+(currentIsland===1?'Starter Island':'Eisinsel')});
-el('menuBag').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🎒 RUCKSACK</b><br>🪙 Coins: '+coins+'<br>❤️ HP: '+Math.ceil(hp)+' / 100<br>⚡ Energie: '+Math.ceil(energy)+' / 100<br><span style="color:#a7f3d0">Dein Rucksack zeigt deine aktuellen Werte und Gegenstände.</span>'});
-el('menuShop').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 PIRATEN-SHOP</b><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">KAUFEN</button><span id="shopMessage"></span>';el('buyHealth').addEventListener('click',()=>{if(coins<50){el('shopMessage').textContent='Nicht genug Coins!';return}if(hp>=100){el('shopMessage').textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();el('shopMessage').textContent='Gekauft! HP vollständig aufgefüllt.'})});
+function showBag(){menuInfo.style.display='block';let html='<b>🎒 PIRATEN-RUCKSACK</b><br>🪙 Coins: '+coins+'<br>❤️ HP: '+Math.ceil(hp)+' / 100<br>⚡ Energie: '+Math.ceil(energy)+' / 100<br><hr><b>🍈 DEINE FRÜCHTE</b>';for(const f of ownedFruits){html+='<div style="margin-top:9px;padding:9px;border-radius:10px;background:#ffffff12;border:1px solid '+(f===equippedFruit?'#fbbf24':'#ffffff22')+'"><b>'+f+'</b> · '+fruitCatalog[f].rarity+'<br><small>Mastery: '+(fruitMastery[f]||1)+' · '+fruitCatalog[f].desc+'</small><button type="button" data-equip-fruit="'+f+'" '+(f===equippedFruit?'disabled':'')+'>'+(f===equippedFruit?'AUSGERÜSTET':'AUSRÜSTEN')+'</button></div>'}menuInfo.innerHTML=html;menuInfo.querySelectorAll('[data-equip-fruit]').forEach(btn=>btn.addEventListener('click',()=>{equippedFruit=btn.dataset.equipFruit;powerCD=0;saveGame();showBag();toast(equippedFruit+' ausgerüstet!')}))}
+el('menuBag').addEventListener('click',showBag);
+function showShop(){menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 FRUCHT-HÄNDLER</b><br>🎲 Zufällige Frucht – 250 Coins<button type="button" id="rollFruit">FRUCHT KAUFEN</button><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">HP AUFFÜLLEN</button><span id="shopMessage" style="display:block;margin-top:8px"></span>';el('rollFruit').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<250){msg.textContent='Du brauchst 250 Coins!';return}coins-=250;const pool=Object.keys(fruitCatalog),fruit=pool[Math.floor(Math.random()*pool.length)];if(ownedFruits.includes(fruit)){coins+=100;msg.textContent='Doppelte '+fruit+'! Du erhältst 100 Coins zurück.'}else{ownedFruits.push(fruit);fruitMastery[fruit]=1;msg.textContent='✨ Du hast '+fruit+' erhalten! ('+fruitCatalog[fruit].rarity+')';}refresh();saveGame()});el('buyHealth').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<50){msg.textContent='Nicht genug Coins!';return}if(hp>=100){msg.textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();msg.textContent='Gekauft! HP vollständig aufgefüllt.'})}
+el('menuShop').addEventListener('click',showShop);
 
 // Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
 let lastTouchEnd=0;
