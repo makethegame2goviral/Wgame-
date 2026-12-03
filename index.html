@@ -8,6 +8,21 @@
 body:not(.playing) #touch{display:none!important;pointer-events:none!important}body.playing #touch{display:flex!important;pointer-events:auto!important}body.ipad #touch{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}body.ipad #quest{top:auto;bottom:110px;right:10px;width:170px;padding:8px}body.ipad #hint{bottom:100px;font-size:10px;max-width:90vw;white-space:normal;text-align:center}body.ipad #hud{top:8px;left:8px;gap:6px}body.ipad .panel{padding:8px 10px}body.ipad .bar{width:112px}body.ipad .smallbtn{bottom:auto;top:12px;right:10px}@media(max-width:1024px),(pointer:coarse){#touch{display:flex}#quest{top:auto;bottom:95px;right:10px;width:170px;padding:8px}#hud{top:8px;left:8px;gap:6px}.panel{padding:8px 10px}.bar{width:112px}#hint{bottom:100px;font-size:10px;max-width:90vw;white-space:normal;text-align:center}.smallbtn{bottom:auto;top:12px;right:10px}}
 
 #islandmap{position:fixed;right:14px;top:118px;z-index:6;width:190px;height:112px;border:1px solid #ffffff55;border-radius:14px;background:#075985d9;box-shadow:0 6px 20px #0005;padding:8px;color:white;font-size:10px;pointer-events:none}#islandmap b{display:block;text-align:center;color:#dbeafe;letter-spacing:1px;margin-bottom:5px}#islandmap .mapsea{height:70px;position:relative;background:repeating-linear-gradient(25deg,#0e7490 0 7px,#0369a1 7px 14px);border-radius:8px}#islandmap .land{position:absolute;top:16px;width:42px;height:38px;border-radius:50%;background:radial-gradient(#65a30d 0 45%,#e7c783 47% 65%,#b58a4a 67%);border:1px solid #fef3c7}#islandmap .land.one{left:18px}#islandmap .land.two{right:18px}#islandmap .route{position:absolute;left:58px;right:58px;top:33px;border-top:2px dashed #fde68a}#islandmap .pin{position:absolute;top:4px;left:34px;color:#fff;font-size:15px;text-shadow:0 1px 3px #000}#islandmap .label{position:absolute;bottom:2px;font-size:8px;color:#fff;text-shadow:0 1px 3px #000}#islandmap .label.one{left:8px}#islandmap .label.two{right:4px}@media(max-width:600px){#islandmap{top:116px;right:8px;transform:scale(.88);transform-origin:top right}}
+
+#gameMenuBtn{position:fixed;right:14px;top:58px;z-index:45;border:1px solid #ffffff55;border-radius:13px;padding:10px 16px;background:linear-gradient(135deg,#7c3aed,#4338ca);color:#fff;font-weight:1000;font-size:14px;box-shadow:0 5px 18px #0007}
+#gameMenu{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#020817a8;backdrop-filter:blur(5px);padding:18px}
+#gameMenu.open{display:grid}
+#gameMenu .menuBox{width:min(360px,100%);border:1px solid #ffffff45;border-radius:22px;padding:20px;background:linear-gradient(155deg,#102b45,#071522);box-shadow:0 18px 55px #000b;text-align:center}
+#gameMenu h2{margin:0 0 15px;color:#ffd166;letter-spacing:2px}
+#gameMenu .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#gameMenu button{border:1px solid #ffffff35;border-radius:14px;padding:16px 8px;color:white;font-size:16px;font-weight:900;background:linear-gradient(145deg,#155e75,#164e63);min-height:76px}
+#gameMenu button:nth-child(1){background:linear-gradient(145deg,#2563eb,#1e40af)}
+#gameMenu button:nth-child(2){background:linear-gradient(145deg,#9333ea,#6b21a8)}
+#gameMenu button:nth-child(3){background:linear-gradient(145deg,#475569,#1e293b)}
+#gameMenu button:nth-child(4){background:linear-gradient(145deg,#d97706,#92400e)}
+#gameMenu .menuInfo{display:none;text-align:left;margin-top:13px;padding:13px;border-radius:12px;background:#ffffff12;color:#e5eef7;font-size:13px;line-height:1.55;max-height:35vh;overflow:auto}
+#gameMenu .menuInfo button{min-height:0;width:100%;margin-top:8px;padding:10px;font-size:13px}
+@media(max-width:600px){#gameMenuBtn{top:54px;right:8px;padding:9px 12px}body.ipad #gameMenuBtn{top:54px}}
 </style>
 
 <style>html,body,#game,canvas{touch-action:manipulation}button{touch-action:manipulation}</style>
@@ -26,6 +41,20 @@ body:not(.playing) #touch{display:none!important;pointer-events:none!important}b
 <div id="touch">
  <div class="cluster"><div id="stickArea"><div id="stickKnob"></div></div></div>
  <div class="cluster"><button class="tbtn jump" data-move="jump">JUMP</button><button class="tbtn" data-move="dash" style="background:linear-gradient(145deg,#0891b2,#155e75);font-size:13px">⚡ DASH</button><button class="tbtn big punch" data-move="attack">👊 FAUST</button><button class="tbtn big" data-move="power">Q</button></div>
+</div>
+
+<button id="gameMenuBtn" type="button">☰ MENÜ</button>
+<div id="gameMenu">
+ <div class="menuBox">
+  <h2>☠ SPIELMENÜ</h2>
+  <div class="menuGrid">
+   <button type="button" id="menuStats">📊 STATS</button>
+   <button type="button" id="menuBag">🎒 RUCKSACK</button>
+   <button type="button" id="menuBack">↩ BACK</button>
+   <button type="button" id="menuShop">🛒 SHOP</button>
+  </div>
+  <div class="menuInfo" id="menuInfo"></div>
+ </div>
 </div>
 <button class="smallbtn" id="soundbtn">🔊 Sound an</button>
 <div id="start"><div class="box"><div style="font-size:42px">🏴‍☠️</div><h1>WGAME</h1><p>Willkommen in den Pirate Seas! Erkunde deine erste Insel, kämpfe gegen Strandbanditen und entdecke die Kraft deiner mystischen Frucht.</p><p><b>Gestalte deinen Piraten, bevor du startest!</b></p><div id="previewtag">WÄHLE DEINE SEITE</div><div id="factions"><button class="faction pirate" id="pirateSide"><span class="factionIcon">🏴‍☠️</span><strong>PIRATEN</strong><small>Kämpfe gegen die Marines! Gründe deine Crew und werde König der Piraten.</small><b>ALS PIRAT SPIELEN →</b></button><button class="faction marine" id="marineSide"><span class="factionIcon">⚓</span><strong>MARINES</strong><small>Jage die Piraten! Beschütze die Inseln und verdiene Kopfgeld.</small><b>ALS MARINE SPIELEN →</b></button></div><div id="previewtag">⚔ GESTALTE DEINEN CHARAKTER</div><div id="customize"><label>Jacke<select id="jacketChoice"><option value="68452f">Piratenbraun</option><option value="253e72">Marineblau</option><option value="8d2635">Karmesinrot</option><option value="292929">Schwarz</option><option value="d3a52e">Gold</option></select></label><label>Haare<select id="hairChoice"><option value="542414">Braun</option><option value="171717">Schwarz</option><option value="b98232">Blond</option><option value="9b3429">Rot</option><option value="e5e5e5">Silber</option></select></label><label>Hose<select id="pantsChoice"><option value="b8b9b5">Grau</option><option value="26364a">Dunkelblau</option><option value="252525">Schwarz</option><option value="b18b5d">Sandfarben</option></select></label><label>Haut<select id="skinChoice"><option value="e4c99c">Hell</option><option value="c58b61">Warm</option><option value="875638">Dunkel</option></select></label></div><div class="stat" style="margin-top:14px">3D-Browsergame · PC & iPad</div></div></div>
@@ -174,7 +203,14 @@ renderer.render(scene,camera)}
 camera.position.set(0,9,20);camera.lookAt(0,3,0);refresh();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 
-// Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
+
+const gameMenu=el('gameMenu'),menuInfo=el('menuInfo');
+el('gameMenuBtn').addEventListener('click',()=>{gameMenu.classList.toggle('open');menuInfo.style.display='none'});
+el('menuBack').addEventListener('click',()=>{menuInfo.style.display='none';gameMenu.classList.remove('open')});
+el('menuStats').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>📊 DEINE STATS</b><br>Level: '+level+'<br>HP: '+Math.ceil(hp)+' / 100<br>Energie: '+Math.ceil(energy)+' / 100<br>XP: '+xp+' / 100<br>Coins: '+coins+'<br>Besiegte Gegner: '+kills+'<br>Insel: '+(currentIsland===1?'Starter Island':'Palmenbucht')});
+el('menuBag').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🎒 RUCKSACK</b><br>🪙 Coins: '+coins+'<br>❤️ HP: '+Math.ceil(hp)+' / 100<br>⚡ Energie: '+Math.ceil(energy)+' / 100<br><span style="color:#a7f3d0">Dein Rucksack zeigt deine aktuellen Werte und Gegenstände.</span>'});
+el('menuShop').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 PIRATEN-SHOP</b><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">KAUFEN</button><span id="shopMessage"></span>';el('buyHealth').addEventListener('click',()=>{if(coins<50){el('shopMessage').textContent='Nicht genug Coins!';return}if(hp>=100){el('shopMessage').textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();el('shopMessage').textContent='Gekauft! HP vollständig aufgefüllt.'})});
+\n// Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
 let lastTouchEnd=0;
 document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=320)e.preventDefault();lastTouchEnd=now},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
