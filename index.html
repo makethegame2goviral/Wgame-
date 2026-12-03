@@ -268,8 +268,7 @@ for(let i=0;i<2;i++){
  legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,swing,14,dt);
  if(punchAnim<=0){const armSwing=-swing*.72;fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,armSwing,13,dt);fists[i].rotation.z=THREE.MathUtils.damp(fists[i].rotation.z,(i===1?-.12:.12),12,dt)}
 }
-const locomotionBob=Math.abs(Math.sin(walkPhase*2))*.075*moveAmount;
-player.position.y+=locomotionBob*dt*5;
+player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-side*.075*moveAmount,8,dt);
 if(!onGround){for(let i=0;i<2;i++){legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,i===0?-.48:.62,9,dt);if(punchAnim<=0)fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,-.42,8,dt)}}
 velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<=2.9){player.position.y=2.9;velocityY=0;onGround=true}
 for(const e of enemies){
