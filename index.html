@@ -115,8 +115,8 @@ touchUI();
 const mount=document.getElementById('game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9e8);scene.fog=new THREE.Fog(0x75c9e8,100,280);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc9f0ff,0x557044,2.1));const sun=new THREE.DirectionalLight(0xffefcf,2.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});function qualityPixelRatio(){const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<900;return mobile?Math.min(devicePixelRatio,1.65):Math.min(Math.max(devicePixelRatio,3840/innerWidth),3)}renderer.setPixelRatio(qualityPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.domElement.style.imageRendering='auto';mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f0ff,0x557044,2.1));const sun=new THREE.DirectionalLight(0xffefcf,2.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
 // Hochwertiger Inselhimmel: warme Sonne, weiche Wolken und sanftes Umgebungslicht.
 sun.intensity=2.65;
 const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(5,20,16),new THREE.MeshBasicMaterial({color:0xffe6a1,transparent:true,opacity:.16,depthWrite:false}));
@@ -276,8 +276,8 @@ function attack(power=false){
   audio(equippedFruit==="Blitz"?760:equippedFruit==="Eis"?360:120,.28);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.24,10,56),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));
   ring.rotation.x=Math.PI/2;ring.position.set(player.position.x,2.5,player.position.z);scene.add(ring);
-  const start=performance.now(),duration=520;
-  function animateFruit(){const t=Math.min(1,(performance.now()-start)/duration);ring.scale.setScalar(.8+t*(fruit.range/3.2));ring.material.opacity=1-t;if(t<1)requestAnimationFrame(animateFruit);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose()}}
+  const start=performance.now(),duration=680;
+  function animateFruit(){const t=Math.min(1,(performance.now()-start)/duration),ease=1-Math.pow(1-t,3);ring.scale.setScalar(.55+ease*(fruit.range/2.7));ring.material.opacity=1-ease;if(t<1)requestAnimationFrame(animateFruit);else{scene.remove(ring);ring.geometry.dispose();ring.material.dispose()}}
   animateFruit();
   let hits=0;
   for(const e of enemies){if(e.alive&&player.position.distanceTo(e.g.position)<fruit.range){damageEnemy(e,fruit.damage+Math.min(1.2,mastery*.035));hits++}}
@@ -314,15 +314,16 @@ const cameraForward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const cam
 if(moveAmount>.04){const desired=Math.atan2(move.x,move.z);let delta=(desired-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;player.rotation.y+=delta*Math.min(1,dt*10);walkPhase+=dt*(keys.ShiftLeft||keys.ShiftRight?14:11)*moveAmount}else{walkPhase+=dt*1.8;}
 const runFactor=(keys.ShiftLeft||keys.ShiftRight)?1.35:1;
 for(let i=0;i<2;i++){
- const swing=Math.sin(walkPhase+i*Math.PI)*.52*moveAmount*runFactor;
+ const swing=Math.sin(walkPhase+i*Math.PI)*.68*moveAmount*runFactor;
  legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,swing,14,dt);
  if(punchAnim<=0){const armSwing=-swing*.72;fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,armSwing,13,dt);fists[i].rotation.z=THREE.MathUtils.damp(fists[i].rotation.z,(i===1?-.12:.12),12,dt)}
 }
-player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-side*.075*moveAmount,8,dt);
+player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-side*.11*moveAmount,10,dt);player.rotation.x=THREE.MathUtils.damp(player.rotation.x,dashTime>0?-.16:(!onGround?.08:0),10,dt);
 if(!onGround){for(let i=0;i<2;i++){legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,i===0?-.48:.62,9,dt);if(punchAnim<=0)fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,-.42,8,dt)}}
 velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<=2.9){player.position.y=2.9;velocityY=0;onGround=true}
 for(const e of enemies){
  if(!e.alive)continue;
+ e.hit=Math.max(0,(e.hit||0)-dt);const hitPulse=e.hit>0?e.hit/.18:0;e.g.rotation.z=Math.sin((1-hitPulse)*Math.PI*5)*.12*hitPulse;e.g.scale.y=1-.12*hitPulse;
  const dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,d=Math.hypot(dx,dz);
  e.attackTimer=Math.max(0,(e.attackTimer||0)-dt);
  const chasing=d<13&&d>1.65;
@@ -345,7 +346,7 @@ const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*10,player.positio
 camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.6,player.position.z);
 renderer.render(scene,camera)}
 loadGame();camera.position.set(player.position.x,9,player.position.z+12);camera.lookAt(player.position.x,3,player.position.z);refresh();animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(qualityPixelRatio());renderer.setSize(innerWidth,innerHeight)});
 
 
 const gameMenu=el('gameMenu'),menuInfo=el('menuInfo');
