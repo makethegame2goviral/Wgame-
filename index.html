@@ -54,12 +54,12 @@ body.playing #equipmentBar{display:flex}
  <div class="panel"><div style="font-size:16px;font-weight:900;color:#ffd166" id="coins">🪙 0</div><div class="stat" id="kills">⚔ 0 besiegt</div><div class="stat" id="islandname">🌊 Starter Island</div></div>
 </div>
 <div id="quest" class="panel"><b>📜 QUEST: Piraten vertreiben</b><p style="margin:6px 0;color:#d7e5f1">Besiege 3 Strandbanditen und sammle deine erste Belohnung.</p><div id="questprogress">Fortschritt: 0 / 3</div><div class="stat" style="margin-top:7px">Belohnung: 75 Coins + 40 XP</div></div>
-<div id="hint">WASD bewegen · E Dash · F Faustschlag · Q Fruchtkraft · Shift sprinten</div>
+<div id="hint">Tippe auf den Bildschirm für Faustangriffe · Joystick bewegen · unten Equipment antippen</div>
 <div id="toast"></div>
 <button id="boatbtn" style="display:none;position:fixed;left:50%;bottom:185px;transform:translateX(-50%);z-index:40;border:2px solid #fde68a;border-radius:16px;padding:13px 22px;background:linear-gradient(135deg,#0e7490,#164e63);color:white;font-size:16px;font-weight:1000;box-shadow:0 6px 20px #0008">🚤 BOOT BENUTZEN</button>
 <div id="touch">
  <div class="cluster"><div id="stickArea"><div id="stickKnob"></div></div></div>
- <div class="cluster"><button class="tbtn jump" data-move="jump">JUMP</button><button class="tbtn" data-move="dash" style="background:linear-gradient(145deg,#0891b2,#155e75);font-size:13px">⚡ DASH</button><button class="tbtn big punch" data-move="attack">👊 FAUST</button><button class="tbtn big" data-move="power">Q</button></div>
+ 
 </div>
 
 <button id="gameMenuBtn" type="button">☰ MENÜ</button>
@@ -292,7 +292,7 @@ function attack(power=false){
 function setMove(k,v){keys[k]=v}
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')selectEquipment(1);if(e.code==='Digit2')selectEquipment(2);if(e.code==='Digit3')selectEquipment(3);if(e.code==='Digit4')selectEquipment(4);if(e.code==='Digit5')selectEquipment(5);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&onGround&&started){velocityY=8;onGround=false}if(e.code==='KeyQ')attack(true);if(e.code==='KeyE')dash();if(e.code==='KeyB')useBoat();if(e.code==='KeyF'||e.code==='Enter')attack(false)});
 document.addEventListener('keyup',e=>keys[e.code]=false);
-let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.clientX>innerWidth*.42){dragging=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging&&started){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+let dragging=false,lastX=0,lastY=0,touchTapStart=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){touchTapStart={x:e.clientX,y:e.clientY,id:e.pointerId};}if(e.pointerType==='mouse'||e.clientX>innerWidth*.42){dragging=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',e=>{dragging=false;if(touchTapStart&&e.pointerId===touchTapStart.id){const moved=Math.hypot(e.clientX-touchTapStart.x,e.clientY-touchTapStart.y);if(moved<12&&started&&e.target===renderer.domElement)attack(false);touchTapStart=null;}});addEventListener('pointercancel',()=>{dragging=false;touchTapStart=null});addEventListener('pointermove',e=>{if(dragging&&started){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
 renderer.domElement.addEventListener('click',()=>{if(started&&document.pointerLockElement!==renderer.domElement&&innerWidth>700)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.05,Math.min(.65,pitch+e.movementY*.002))}});
 // Roblox-ähnlicher virtueller Joystick links: Richtung und Stärke stufenlos
