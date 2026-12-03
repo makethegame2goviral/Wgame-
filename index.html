@@ -95,9 +95,15 @@ body.playing #equipmentBar{display:flex}
       box.style.cssText='position:fixed;inset:12px;z-index:999999;background:#260b12;color:#fff;border:2px solid #ff6b6b;border-radius:14px;padding:18px;font:14px/1.5 system-ui;white-space:pre-wrap;overflow:auto';
       document.body.appendChild(box);
     }
-    box.textContent='SPIEL-STARTFEHLER\n\n'+String(message)+'\n\nBitte mache einen Screenshot und schicke ihn mir.';
+    box.textContent='SPIEL-STARTFEHLER
+
+'+String(message)+'
+
+Bitte mache einen Screenshot und schicke ihn mir.';
   }
-  window.addEventListener('error',function(e){show((e.message||'Unbekannter Fehler')+(e.filename?'\nDatei: '+e.filename:'')+(e.lineno?'\nZeile: '+e.lineno:''));});
+  window.addEventListener('error',function(e){show((e.message||'Unbekannter Fehler')+(e.filename?'
+Datei: '+e.filename:'')+(e.lineno?'
+Zeile: '+e.lineno:''));});
   window.addEventListener('unhandledrejection',function(e){show('Ladefehler: '+(e.reason&&e.reason.message?e.reason.message:e.reason));});
 })();
 </script>
@@ -263,7 +269,8 @@ function makeQuestGiver(cx){
  questGivers.push({g,mark});
 }
 makeQuestGiver(0);makeQuestGiver(75);
-\nconst keys={};let joyX=0,joyY=0,walkPhase=0,moveAmount=0,currentIsland=1;let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,dashCD=0,dashTime=0,dashDir=new THREE.Vector3(),energy=100,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,questActive=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
+
+const keys={};let joyX=0,joyY=0,walkPhase=0,moveAmount=0,currentIsland=1;let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,dashCD=0,dashTime=0,dashDir=new THREE.Vector3(),energy=100,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,questActive=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
 const fruitCatalog={
  "Flamme":{rarity:"Selten",color:0xff6b22,range:13,damage:2.2,cooldown:5.5,desc:"Feuerwelle mit Flächenwirkung"},
  "Eis":{rarity:"Episch",color:0x65dfff,range:11,damage:2.6,cooldown:6.5,desc:"Eisstoß, der Gegner einfriert"},
@@ -279,7 +286,8 @@ function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill
 function reward(){coins+=75;xp+=40;completed=true;questActive=false;toast('QUEST ERFÜLLT! +75 COINS');audio(650,.25);while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level);audio(820,.35)}refresh()}
 function damageEnemy(e,d){e.hpval-=d;e.hit=.18;e.hp.scale.x=Math.max(0,e.hpval/e.max);e.hp.position.x=-(1-e.hp.scale.x)*.6;if(e.hpval<=0){e.alive=false;const respawnX=e.g.position.x,respawnZ=e.g.position.z;scene.remove(e.g);setTimeout(()=>spawnEnemy(respawnX,respawnZ),5000);kills++;coins+=15;xp+=18;if(questActive&&!completed){quest++;if(quest>=3)reward()}while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level)}refresh();audio(380,.12)}}
 function useBoat(){if(!started)return;const center=currentIsland===1?0:75;const nearDock=Math.hypot(player.position.x-center,player.position.z+28)<10;if(!nearDock){toast('Gehe zum Boot am Steg!');return}currentIsland=currentIsland===1?2:1;player.position.set(currentIsland===1?0:75,2.9,-17);velocityY=0;dashTime=0;yaw=0;toast(currentIsland===2?'🚤 Willkommen auf der Eisinsel!':'🚤 Zurück zur Starter Island!');audio(620,.3);refresh()}
-el('boatbtn').addEventListener('click',useBoat);\nel('questTalkBtn').addEventListener('click',()=>{if(!started)return;if(questActive){toast('Besiege noch '+(3-quest)+' Gegner!');return}quest=0;completed=false;questActive=true;el('quest').querySelector('b').textContent='📜 QUEST: Piraten vertreiben';el('quest').querySelector('p').textContent='Besiege 3 Gegner und kehre für deine Belohnung zurück.';toast('QUEST ANGENOMMEN! 3 GEGNER BESIEGEN');refresh();});
+el('boatbtn').addEventListener('click',useBoat);
+el('questTalkBtn').addEventListener('click',()=>{if(!started)return;if(questActive){toast('Besiege noch '+(3-quest)+' Gegner!');return}quest=0;completed=false;questActive=true;el('quest').querySelector('b').textContent='📜 QUEST: Piraten vertreiben';el('quest').querySelector('p').textContent='Besiege 3 Gegner und kehre für deine Belohnung zurück.';toast('QUEST ANGENOMMEN! 3 GEGNER BESIEGEN');refresh();});
 function nearestEnemy(range){let best=null,dist=range;for(const e of enemies){if(!e.alive)continue;const d=player.position.distanceTo(e.g.position);if(d<dist){dist=d;best=e}}return best}
 function dash(){if(!started||dashCD>0||energy<30)return;const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;dashDir.set(0,0,0).addScaledVector(f,forward).addScaledVector(r,side);if(dashDir.lengthSq()<.01)dashDir.copy(f);dashDir.normalize();energy-=30;dashCD=.8;dashTime=.22;toast('⚡ DASH!');audio(520,.1);refresh()}
 function attack(power=false){
@@ -325,7 +333,9 @@ function chooseFaction(faction){selectedFaction=faction;started=true;document.bo
 el('soundbtn').onclick=()=>{sound=!sound;el('soundbtn').textContent=sound?'🔊 Sound an':'🔇 Sound aus'};
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;if(!started){renderer.render(scene,camera);return}
-attackCD=Math.max(0,attackCD-dt);powerCD=Math.max(0,powerCD-dt);dashCD=Math.max(0,dashCD-dt);energy=Math.min(100,energy+14*dt);if(dashTime>0){const step=Math.min(dashTime,dt);player.position.addScaledVector(dashDir,22*step);dashTime-=step;}if(punchAnim>0){punchAnim=Math.max(0,punchAnim-dt);const active=fists[punchSide];active.rotation.x=-Math.sin((.22-punchAnim)/.22*Math.PI)*1.25;active.rotation.z=(punchSide===1?-.3:.3)-Math.sin((.22-punchAnim)/.22*Math.PI)*.65;if(punchAnim===0)active.rotation.set(0,0,punchSide===1?-.3:.3)}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)el('toast').style.opacity=0}\nfor(const qg of questGivers){qg.mark.position.y=3.8+Math.sin(time*2.6)*.16;qg.mark.rotation.y=time*.8}\nconst qCenter=currentIsland===1?0:75;const qNear=Math.hypot(player.position.x-qCenter,player.position.z-15)<7;el('questTalkBtn').style.display=qNear?'block':'none';
+attackCD=Math.max(0,attackCD-dt);powerCD=Math.max(0,powerCD-dt);dashCD=Math.max(0,dashCD-dt);energy=Math.min(100,energy+14*dt);if(dashTime>0){const step=Math.min(dashTime,dt);player.position.addScaledVector(dashDir,22*step);dashTime-=step;}if(punchAnim>0){punchAnim=Math.max(0,punchAnim-dt);const active=fists[punchSide];active.rotation.x=-Math.sin((.22-punchAnim)/.22*Math.PI)*1.25;active.rotation.z=(punchSide===1?-.3:.3)-Math.sin((.22-punchAnim)/.22*Math.PI)*.65;if(punchAnim===0)active.rotation.set(0,0,punchSide===1?-.3:.3)}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)el('toast').style.opacity=0}
+for(const qg of questGivers){qg.mark.position.y=3.8+Math.sin(time*2.6)*.16;qg.mark.rotation.y=time*.8}
+const qCenter=currentIsland===1?0:75;const qNear=Math.hypot(player.position.x-qCenter,player.position.z-15)<7;el('questTalkBtn').style.display=qNear?'block':'none';
 const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;
 const cameraForward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const cameraRight=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3().addScaledVector(cameraForward,forward).addScaledVector(cameraRight,side);moveAmount=Math.min(1,move.length());if(move.lengthSq()>1)move.normalize();const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt; if(dashTime<=0)player.position.addScaledVector(move,speed*moveAmount);const islandCenter=currentIsland===1?0:75;player.position.x=THREE.MathUtils.clamp(player.position.x,islandCenter-20,islandCenter+20);player.position.z=THREE.MathUtils.clamp(player.position.z,-33,19);
 if(moveAmount>.04){const desired=Math.atan2(move.x,move.z);let delta=(desired-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;player.rotation.y+=delta*Math.min(1,dt*10);walkPhase+=dt*(keys.ShiftLeft||keys.ShiftRight?14:11)*moveAmount}else{walkPhase+=dt*1.8;}
@@ -374,7 +384,8 @@ function showBag(){menuInfo.style.display='block';let html='<b>🎒 PIRATEN-RUCK
 el('menuBag').addEventListener('click',showBag);
 function showShop(){menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 FRUCHT-HÄNDLER</b><br>🎲 Zufällige Frucht – 250 Coins<button type="button" id="rollFruit">FRUCHT KAUFEN</button><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">HP AUFFÜLLEN</button><span id="shopMessage" style="display:block;margin-top:8px"></span>';el('rollFruit').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<250){msg.textContent='Du brauchst 250 Coins!';return}coins-=250;const pool=Object.keys(fruitCatalog),fruit=pool[Math.floor(Math.random()*pool.length)];if(ownedFruits.includes(fruit)){coins+=100;msg.textContent='Doppelte '+fruit+'! Du erhältst 100 Coins zurück.'}else{ownedFruits.push(fruit);fruitMastery[fruit]=1;msg.textContent='✨ Du hast '+fruit+' erhalten! ('+fruitCatalog[fruit].rarity+')';}refresh();saveGame()});el('buyHealth').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<50){msg.textContent='Nicht genug Coins!';return}if(hp>=100){msg.textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();msg.textContent='Gekauft! HP vollständig aufgefüllt.'})}
 el('menuShop').addEventListener('click',showShop);
-function showGacha(){menuInfo.style.display='block';menuInfo.innerHTML='<b>🎲 MYSTISCHES FRUCHT-GACHA</b><br>Eine zufällige Frucht für <b>250 Coins</b>.<div style="margin:9px 0;padding:10px;border-radius:10px;background:#ffffff10;line-height:1.8">🔥 Flamme · 55%<br>❄️ Eis · 30%<br>⚡ Blitz · 15%</div><button type="button" id="spinGacha">🎰 GACHA DREHEN – 250 COINS</button><span id="gachaResult" style="display:block;margin-top:10px;font-weight:900"></span>';el('spinGacha').addEventListener('click',()=>{const out=el('gachaResult');if(coins<250){out.textContent='Du brauchst 250 Coins!';return}coins-=250;const roll=Math.random()*100;const fruit=roll<55?'Flamme':roll<85?'Eis':'Blitz';if(ownedFruits.includes(fruit)){coins+=100;out.textContent='🎁 '+fruit+' gezogen! Schon im Besitz – 100 Coins Duplikat-Bonus.'}else{ownedFruits.push(fruit);fruitMastery[fruit]=1;out.textContent='✨ NEUE FRUCHT: '+fruit.toUpperCase()+' · '+fruitCatalog[fruit].rarity+'!'}refresh();saveGame()})}\nel('menuGacha').addEventListener('click',showGacha);
+function showGacha(){menuInfo.style.display='block';menuInfo.innerHTML='<b>🎲 MYSTISCHES FRUCHT-GACHA</b><br>Eine zufällige Frucht für <b>250 Coins</b>.<div style="margin:9px 0;padding:10px;border-radius:10px;background:#ffffff10;line-height:1.8">🔥 Flamme · 55%<br>❄️ Eis · 30%<br>⚡ Blitz · 15%</div><button type="button" id="spinGacha">🎰 GACHA DREHEN – 250 COINS</button><span id="gachaResult" style="display:block;margin-top:10px;font-weight:900"></span>';el('spinGacha').addEventListener('click',()=>{const out=el('gachaResult');if(coins<250){out.textContent='Du brauchst 250 Coins!';return}coins-=250;const roll=Math.random()*100;const fruit=roll<55?'Flamme':roll<85?'Eis':'Blitz';if(ownedFruits.includes(fruit)){coins+=100;out.textContent='🎁 '+fruit+' gezogen! Schon im Besitz – 100 Coins Duplikat-Bonus.'}else{ownedFruits.push(fruit);fruitMastery[fruit]=1;out.textContent='✨ NEUE FRUCHT: '+fruit.toUpperCase()+' · '+fruitCatalog[fruit].rarity+'!'}refresh();saveGame()})}
+el('menuGacha').addEventListener('click',showGacha);
 function selectEquipment(n){
  if(!started)return;
  document.querySelectorAll('.equipSlot').forEach((b,i)=>b.classList.toggle('active',i===n-1));
