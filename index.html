@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wgame – Pirate Seas</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#fff;font-family:Inter,system-ui,Arial}canvas{display:block}#game{position:fixed;inset:0}#hud{position:fixed;top:14px;left:14px;z-index:5;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}.panel{background:#071522d9;border:1px solid #ffffff27;border-radius:14px;padding:10px 13px;backdrop-filter:blur(8px);box-shadow:0 8px 24px #0004}.brand{font-weight:1000;letter-spacing:2px;color:#ffd166;font-size:18px}.stat{font-size:12px;color:#c7d7e5;margin-top:3px}.bar{height:7px;background:#ffffff20;border-radius:8px;overflow:hidden;width:150px;margin-top:6px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#ff595e,#ffca3a)}#xpfill{background:linear-gradient(90deg,#38bdf8,#a78bfa)}#quest{position:fixed;top:14px;right:14px;z-index:5;width:220px;font-size:12px}#quest b{color:#ffd166;font-size:13px}#hint{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:5;background:#071522cc;border:1px solid #ffffff25;border-radius:30px;padding:9px 16px;font-size:12px;color:#dce8f4;white-space:nowrap;pointer-events:none}#toast{position:fixed;top:25%;left:50%;transform:translate(-50%,-50%);font-size:clamp(20px,4vw,36px);font-weight:1000;text-shadow:0 4px 15px #000;z-index:8;opacity:0;transition:opacity .25s;pointer-events:none;color:#ffd166;text-align:center}#touch{position:fixed;inset:auto 0 25px 0;z-index:7;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}.cluster{display:flex;gap:10px;align-items:end;pointer-events:auto}.tbtn{width:58px;height:58px;border-radius:50%;border:1px solid #ffffff55;background:#071522bb;color:white;font-size:19px;font-weight:900;touch-action:none;box-shadow:0 5px 16px #0006}.tbtn.big{width:68px;height:68px;background:#b45309dd}.tbtn:active{background:#2563eb}.smallbtn{position:fixed;right:14px;bottom:14px;z-index:8;border:1px solid #ffffff40;background:#071522cc;color:#fff;border-radius:12px;padding:9px 12px;font-weight:800}#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(#061523bb,#061523ee);padding:20px}#start .box{max-width:460px;text-align:center;background:#0b2235ee;border:1px solid #ffffff30;border-radius:24px;padding:30px;box-shadow:0 20px 70px #0009}#start h1{font-size:clamp(32px,7vw,54px);margin:0;color:#ffd166;letter-spacing:3px}#start p{color:#d4e4f2;line-height:1.55}#play{border:0;border-radius:14px;padding:14px 28px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:white;font-size:18px;font-weight:1000;cursor:pointer}#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#fff8;pointer-events:none;z-index:3}
+@media(max-width:700px){#touch{display:flex}#quest{top:auto;bottom:95px;right:10px;width:170px;padding:8px}#hud{top:8px;left:8px;gap:6px}.panel{padding:8px 10px}.bar{width:112px}#hint{bottom:100px;font-size:10px;max-width:90vw;white-space:normal;text-align:center}.smallbtn{bottom:auto;top:12px;right:10px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="cross"></div>
+<div id="hud">
+ <div class="panel"><div class="brand">☠ WGAME</div><div class="stat" id="level">LEVEL 1 · NOVICE PIRATE</div><div class="bar"><div class="fill" id="hpfill"></div></div><div class="stat" id="hptext">100 / 100 HP</div><div class="bar"><div class="fill" id="xpfill" style="width:0%"></div></div><div class="stat" id="xptext">0 / 100 XP</div></div>
+ <div class="panel"><div style="font-size:16px;font-weight:900;color:#ffd166" id="coins">🪙 0</div><div class="stat" id="kills">⚔ 0 besiegt</div><div class="stat">🌊 Starter Island</div></div>
+</div>
+<div id="quest" class="panel"><b>📜 QUEST: Piraten vertreiben</b><p style="margin:6px 0;color:#d7e5f1">Besiege 3 Strandbanditen und sammle deine erste Belohnung.</p><div id="questprogress">Fortschritt: 0 / 3</div><div class="stat" style="margin-top:7px">Belohnung: 75 Coins + 40 XP</div></div>
+<div id="hint">WASD bewegen · Maus umsehen · Linksklick / Leertaste angreifen · Q Fruchtkraft · Shift sprinten</div>
+<div id="toast"></div>
+<div id="touch">
+ <div class="cluster"><button class="tbtn" data-move="left">◀</button><div style="display:grid;gap:7px"><button class="tbtn" data-move="forward">▲</button><button class="tbtn" data-move="back">▼</button></div><button class="tbtn" data-move="right">▶</button></div>
+ <div class="cluster"><button class="tbtn" data-move="jump">⬆</button><button class="tbtn big" data-move="attack">⚔</button><button class="tbtn big" data-move="power">Q</button></div>
+</div>
+<button class="smallbtn" id="soundbtn">🔊 Sound an</button>
+<div id="start"><div class="box"><div style="font-size:42px">🏴‍☠️</div><h1>WGAME</h1><p>Willkommen in den Pirate Seas! Erkunde deine erste Insel, kämpfe gegen Strandbanditen und entdecke die Kraft deiner mystischen Frucht.</p><p><b>Dein Abenteuer beginnt jetzt.</b></p><button id="play">SPIEL STARTEN ⚔</button><div class="stat" style="margin-top:14px">3D-Browsergame · PC & iPad</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x75c9e8);scene.fog=new THREE.Fog(0x75c9e8,48,145);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f0ff,0x557044,2.1));const sun=new THREE.DirectionalLight(0xffefcf,2.2);sun.position.set(-35,55,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const sand=mat(0xe7cb83),grass=mat(0x49a85d),darkGrass=mat(0x287a49),wood=mat(0x80502c),leaf=mat(0x16865a),leaf2=mat(0x35a66b),stone=mat(0x687b82),gold=mat(0xffc247,.35,.4),water= new THREE.MeshStandardMaterial({color:0x168bb9,roughness:.27,metalness:.1,transparent:true,opacity:.91});
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(600,600,1,1),water);ocean.rotation.x=-Math.PI/2;ocean.position.y=-1.1;scene.add(ocean);
+const island=new THREE.Group();scene.add(island);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(23,26,5,64),sand);base.position.y=-.2;base.receiveShadow=true;island.add(base);
+const top=new THREE.Mesh(new THREE.CylinderGeometry(22.8,23,1.3,64),grass);top.position.y=2.15;top.receiveShadow=true;top.castShadow=true;island.add(top);
+const beach=new THREE.Mesh(new THREE.CylinderGeometry(24.2,25,1.1,64),sand);beach.position.y=1.25;island.add(beach);
+const hill=new THREE.Mesh(new THREE.ConeGeometry(9,8,7),darkGrass);hill.position.set(-5,6,2);hill.castShadow=true;island.add(hill);
+function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tree(x,z,scale=1){const g=new THREE.Group();g.position.set(x,2.6,z);g.scale.setScalar(scale);island.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,4,8),wood);trunk.position.y=1.6;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.SphereGeometry(1.9-i*.18,9,7),i===1?leaf2:leaf);crown.position.set((i-1)*.8,3.3+(i%2)*.7,0);crown.scale.set(1.1,.72,1);crown.castShadow=true;g.add(crown)}}
+[[-15,-8],[-17,4],[14,-12],[17,5],[9,15],[-10,15],[3,-18]].forEach((p,i)=>tree(p[0],p[1],.8+(i%3)*.13));
+for(let i=0;i<11;i++){const a=i/11*Math.PI*2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.8+Math.random()*.6,0),stone);rock.position.set(Math.cos(a)*21,1.8,Math.sin(a)*21);rock.scale.y=.7;rock.castShadow=true;island.add(rock)}
+// Pirate dock
+for(let i=0;i<7;i++)box(island,0,1.3,-24-i*1.35,5,.35,1.2,wood);
+for(const x of [-2.1,2.1])box(island,x,2.4,-24, .25,2.3,.25,wood);
+// Simple 3D pirate avatar
+const player=new THREE.Group();scene.add(player);player.position.set(0,2.9,8);
+const skin=mat(0xd99a68),shirt=mat(0x1e4f87),pants=mat(0x242b3a),black=mat(0x171b23),white=mat(0xf4eee1),red=mat(0xb72d36);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,1.25,10),shirt);body.position.y=1.55;body.castShadow=true;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),skin);head.position.y=2.48;head.castShadow=true;player.add(head);
+const hat=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.16,16),black);hat.position.y=2.92;player.add(hat);const hatTop=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.42,12),black);hatTop.position.y=3.17;player.add(hatTop);
+const band=new THREE.Mesh(new THREE.TorusGeometry(.485,.055,6,16),red);band.position.y=2.88;player.add(band);
+for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.85,8),pants);leg.position.set(x,.85,0);player.add(leg);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.85,8),skin);arm.position.set(x*2,1.62,0);arm.rotation.z=x>0?-.3:.3;player.add(arm)}
+const sword=new THREE.Group();const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.95,.12),mat(0xc9e6ef,.2,.8));blade.position.y=.6;sword.add(blade);const guard=new THREE.Mesh(new THREE.BoxGeometry(.48,.1,.16),gold);guard.position.y=.13;sword.add(guard);sword.position.set(.9,1.55,-.15);player.add(sword);
+const enemies=[];const enemyMat=mat(0x9d3e31),enemySkin=mat(0xb97b52),enemyPants=mat(0x3b2931);
+function spawnEnemy(x,z){const g=new THREE.Group();g.position.set(x,2.8,z);scene.add(g);const b=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,1.15,9),enemyMat);b.position.y=1.4;b.castShadow=true;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.39,12,10),enemySkin);h.position.y=2.25;g.add(h);const legs=[];for(const dx of [-.22,.22]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.75,7),enemyPants);l.position.set(dx,.72,0);g.add(l);legs.push(l)}const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.13),mat(0x241d24));hpbg.position.y=3.05;g.add(hpbg);const hp=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.09),mat(0x58df78));hp.position.set(0,3.05,.01);g.add(hp);enemies.push({g,hp,hpbg,hpval:3,max:3,hit:0,alive:true,legs})}
+[[-7,0],[7,-3],[-10,8],[10,8],[0,-10],[-14,-3],[13,1]].forEach(p=>spawnEnemy(...p));
+const keys={};let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
+const el=id=>document.getElementById(id);
+function toast(t){el('toast').textContent=t;el('toast').style.opacity=1;toastTimer=1.7}
+function audio(freq=240,dur=.1){if(!sound)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
+function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill').style.width=Math.max(0,hp)+'%';el('hptext').textContent=Math.ceil(hp)+' / 100 HP';el('xpfill').style.width=(xp/100*100)+'%';el('xptext').textContent=xp+' / 100 XP';el('coins').textContent='🪙 '+coins;el('kills').textContent='⚔ '+kills+' besiegt';el('questprogress').textContent=completed?'Quest abgeschlossen! ✓':'Fortschritt: '+quest+' / 3'}
+function reward(){coins+=75;xp+=40;completed=true;toast('QUEST ERFÜLLT! +75 COINS');audio(650,.25);while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level);audio(820,.35)}refresh()}
+function damageEnemy(e,d){e.hpval-=d;e.hit=.18;e.hp.scale.x=Math.max(0,e.hpval/e.max);e.hp.position.x=-(1-e.hp.scale.x)*.6;if(e.hpval<=0){e.alive=false;scene.remove(e.g);kills++;coins+=15;xp+=18;if(!completed){quest++;if(quest>=3)reward()}while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level)}refresh();audio(380,.12)}}
+function nearestEnemy(range){let best=null,dist=range;for(const e of enemies){if(!e.alive)continue;const d=player.position.distanceTo(e.g.position);if(d<dist){dist=d;best=e}}return best}
+function attack(power=false){if(!started)return;if(power?powerCD>0:attackCD>0)return;const range=power?13:5.1;const target=nearestEnemy(range);if(power){powerCD=5.5;toast('🔥 FLAMMEN-FRACHT!');audio(120,.35);const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.22,8,48),mat(0xff8a26,.35,.2));ring.rotation.x=Math.PI/2;ring.position.copy(player.position);ring.position.y=2.4;scene.add(ring);let t=0;const grow=()=>{t++;ring.scale.setScalar(1+t*.13);ring.material.transparent=true;ring.material.opacity=1-t/24;if(t<24)requestAnimationFrame(grow);else scene.remove(ring)};grow();for(const e of enemies){if(e.alive&&player.position.distanceTo(e.g.position)<range)damageEnemy(e,2)}}else{attackCD=.55;sword.rotation.z=-1.4;setTimeout(()=>sword.rotation.z=0,160);audio(260,.08);if(target){damageEnemy(target,1);toast('TREFFER!')}}}
+function setMove(k,v){keys[k]=v}
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&onGround&&started){velocityY=8;onGround=false}if(e.code==='KeyQ')attack(true);if(e.code==='KeyF'||e.code==='Enter')attack(false)});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging&&started){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+renderer.domElement.addEventListener('click',()=>{if(started&&document.pointerLockElement!==renderer.domElement&&innerWidth>700)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.05,Math.min(.65,pitch+e.movementY*.002))}});
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const down=e=>{e.preventDefault();if(k==='attack')attack();else if(k==='power')attack(true);else if(k==='jump'){if(onGround){velocityY=8;onGround=false}}else setMove(k,true)};const up=e=>{e.preventDefault();setMove(k,false)};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+el('play').onclick=()=>{started=true;el('start').style.display='none';audio(500,.2)};
+el('soundbtn').onclick=()=>{sound=!sound;el('soundbtn').textContent=sound?'🔊 Sound an':'🔇 Sound aus'};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;if(!started){renderer.render(scene,camera);return}
+attackCD=Math.max(0,attackCD-dt);powerCD=Math.max(0,powerCD-dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)el('toast').style.opacity=0}
+const forward=(keys.KeyW||keys.ArrowUp||keys.forward?1:0)-(keys.KeyS||keys.ArrowDown||keys.back?1:0),side=(keys.KeyD||keys.ArrowRight||keys.right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.left?1:0);
+const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(dir,-forward*speed);player.position.addScaledVector(right,side*speed);player.position.x=THREE.MathUtils.clamp(player.position.x,-20,20);player.position.z=THREE.MathUtils.clamp(player.position.z,-20,19);if(forward||side)player.rotation.y=Math.atan2(-dir.x*forward+right.x*side,-dir.z*forward+right.z*side);
+velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<=2.9){player.position.y=2.9;velocityY=0;onGround=true}
+for(const e of enemies){if(!e.alive)continue;const d=e.g.position.distanceTo(player.position);if(d<10&&d>1.8){const v=player.position.clone().sub(e.g.position).setY(0).normalize();e.g.position.addScaledVector(v,dt*1.45);e.g.lookAt(player.position.x,e.g.position.y,player.position.z)}else if(d<=1.8&&Math.random()<dt*.32){hp=Math.max(0,hp-5);refresh();if(hp<=0){hp=100;player.position.set(0,2.9,8);toast('Du bist zurück am Strand!')} }}
+// gentle idle and water shimmer
+ocean.position.y=-1.1+Math.sin(time*.7)*.07;
+const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*10,player.position.y+6+pitch*9,player.position.z+Math.cos(yaw)*10);
+camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.6,player.position.z);
+renderer.render(scene,camera)}
+camera.position.set(0,9,20);camera.lookAt(0,3,0);refresh();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+</script>
+</body></html>
