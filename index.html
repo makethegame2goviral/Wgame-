@@ -31,6 +31,17 @@ body:not(.playing) #touch{display:none!important;pointer-events:none!important}b
 #gameMenu .menuInfo{display:none;text-align:left;margin-top:13px;padding:13px;border-radius:12px;background:#ffffff12;color:#e5eef7;font-size:13px;line-height:1.55;max-height:35vh;overflow:auto}
 #gameMenu .menuInfo button{min-height:0;width:100%;margin-top:8px;padding:10px;font-size:13px}
 @media(max-width:600px){#gameMenuBtn{top:54px;right:8px;padding:9px 12px}body.ipad #gameMenuBtn{top:54px}}
+/* Pirate equipment hotbar */
+#equipmentBar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:36;display:none;align-items:center;gap:7px;padding:7px 9px;border:1px solid #dbeafe66;border-radius:16px;background:linear-gradient(180deg,#172b43ed,#071522f2);box-shadow:0 8px 26px #000b,inset 0 1px #ffffff30;backdrop-filter:blur(8px);pointer-events:auto}
+body.playing #equipmentBar{display:flex}
+.equipSlot{position:relative;width:64px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #ffffff35;border-radius:10px;background:linear-gradient(145deg,#334b63,#14263a);color:#fff;font-weight:900;touch-action:manipulation}
+.equipSlot .slotKey{position:absolute;top:3px;left:6px;font-size:9px;color:#cbd5e1}
+.equipSlot .slotIcon{font-size:23px;line-height:25px;text-shadow:0 2px 5px #000}
+.equipSlot .slotName{font-size:9px;letter-spacing:.3px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.equipSlot.active{border:2px solid #facc15;background:linear-gradient(145deg,#8a5a13,#4b3512);box-shadow:0 0 0 2px #facc1533,0 0 16px #f59e0b66}
+.equipSlot:active{transform:scale(.96)}
+@media(max-width:600px),(pointer:coarse){#equipmentBar{bottom:8px;gap:5px;padding:5px 6px}.equipSlot{width:55px;height:58px}.equipSlot .slotIcon{font-size:20px}.equipSlot .slotName{font-size:8px}body.playing #touch{bottom:78px!important}}
+@media(max-width:370px){#equipmentBar{gap:3px;padding:4px}.equipSlot{width:49px;height:54px}}
 </style>
 
 <style>html,body,#game,canvas{touch-action:manipulation}button{touch-action:manipulation}</style>
@@ -63,6 +74,13 @@ body:not(.playing) #touch{display:none!important;pointer-events:none!important}b
   </div>
   <div class="menuInfo" id="menuInfo"></div>
  </div>
+</div>
+<div id="equipmentBar" aria-label="Equipment">
+ <button class="equipSlot active" id="equip1" type="button"><span class="slotKey">1</span><span class="slotIcon">👊</span><span class="slotName">FAUST</span></button>
+ <button class="equipSlot" id="equip2" type="button"><span class="slotKey">2</span><span class="slotIcon">🍈</span><span class="slotName" id="equipFruitName">FRUCHT</span></button>
+ <button class="equipSlot" id="equip3" type="button"><span class="slotKey">3</span><span class="slotIcon">⚡</span><span class="slotName">DASH</span></button>
+ <button class="equipSlot" id="equip4" type="button"><span class="slotKey">4</span><span class="slotIcon">🎒</span><span class="slotName">BAG</span></button>
+ <button class="equipSlot" id="equip5" type="button"><span class="slotKey">5</span><span class="slotIcon">🛒</span><span class="slotName">SHOP</span></button>
 </div>
 <button class="smallbtn" id="soundbtn">🔊 Sound an</button>
 <div id="start"><div class="box"><div style="font-size:42px">🏴‍☠️</div><h1>WGAME</h1><p>Willkommen in den Pirate Seas! Erkunde deine erste Insel, kämpfe gegen Strandbanditen und entdecke die Kraft deiner mystischen Frucht.</p><p><b>Gestalte deinen Piraten, bevor du startest!</b></p><div id="previewtag">WÄHLE DEINE SEITE</div><div id="factions"><button class="faction pirate" id="pirateSide"><span class="factionIcon">🏴‍☠️</span><strong>PIRATEN</strong><small>Kämpfe gegen die Marines! Gründe deine Crew und werde König der Piraten.</small><b>ALS PIRAT SPIELEN →</b></button><button class="faction marine" id="marineSide"><span class="factionIcon">⚓</span><strong>MARINES</strong><small>Jage die Piraten! Beschütze die Inseln und verdiene Kopfgeld.</small><b>ALS MARINE SPIELEN →</b></button></div><div id="previewtag">⚔ GESTALTE DEINEN CHARAKTER</div><div id="customize"><label>Jacke<select id="jacketChoice"><option value="68452f">Piratenbraun</option><option value="253e72">Marineblau</option><option value="8d2635">Karmesinrot</option><option value="292929">Schwarz</option><option value="d3a52e">Gold</option></select></label><label>Haare<select id="hairChoice"><option value="542414">Braun</option><option value="171717">Schwarz</option><option value="b98232">Blond</option><option value="9b3429">Rot</option><option value="e5e5e5">Silber</option></select></label><label>Hose<select id="pantsChoice"><option value="b8b9b5">Grau</option><option value="26364a">Dunkelblau</option><option value="252525">Schwarz</option><option value="b18b5d">Sandfarben</option></select></label><label>Haut<select id="skinChoice"><option value="e4c99c">Hell</option><option value="c58b61">Warm</option><option value="875638">Dunkel</option></select></label></div><div class="stat" style="margin-top:14px">3D-Browsergame · PC & iPad</div></div></div>
@@ -272,7 +290,7 @@ function attack(power=false){
  }
 }
 function setMove(k,v){keys[k]=v}
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&onGround&&started){velocityY=8;onGround=false}if(e.code==='KeyQ')attack(true);if(e.code==='KeyE')dash();if(e.code==='KeyB')useBoat();if(e.code==='KeyF'||e.code==='Enter')attack(false)});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')selectEquipment(1);if(e.code==='Digit2')selectEquipment(2);if(e.code==='Digit3')selectEquipment(3);if(e.code==='Digit4')selectEquipment(4);if(e.code==='Digit5')selectEquipment(5);if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'&&onGround&&started){velocityY=8;onGround=false}if(e.code==='KeyQ')attack(true);if(e.code==='KeyE')dash();if(e.code==='KeyB')useBoat();if(e.code==='KeyF'||e.code==='Enter')attack(false)});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.clientX>innerWidth*.42){dragging=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging&&started){yaw-=(e.clientX-lastX)*.004;pitch=Math.max(-.05,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
 renderer.domElement.addEventListener('click',()=>{if(started&&document.pointerLockElement!==renderer.domElement&&innerWidth>700)renderer.domElement.requestPointerLock?.()});
@@ -338,6 +356,18 @@ function showBag(){menuInfo.style.display='block';let html='<b>🎒 PIRATEN-RUCK
 el('menuBag').addEventListener('click',showBag);
 function showShop(){menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 FRUCHT-HÄNDLER</b><br>🎲 Zufällige Frucht – 250 Coins<button type="button" id="rollFruit">FRUCHT KAUFEN</button><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">HP AUFFÜLLEN</button><span id="shopMessage" style="display:block;margin-top:8px"></span>';el('rollFruit').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<250){msg.textContent='Du brauchst 250 Coins!';return}coins-=250;const pool=Object.keys(fruitCatalog),fruit=pool[Math.floor(Math.random()*pool.length)];if(ownedFruits.includes(fruit)){coins+=100;msg.textContent='Doppelte '+fruit+'! Du erhältst 100 Coins zurück.'}else{ownedFruits.push(fruit);fruitMastery[fruit]=1;msg.textContent='✨ Du hast '+fruit+' erhalten! ('+fruitCatalog[fruit].rarity+')';}refresh();saveGame()});el('buyHealth').addEventListener('click',()=>{const msg=el('shopMessage');if(coins<50){msg.textContent='Nicht genug Coins!';return}if(hp>=100){msg.textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();msg.textContent='Gekauft! HP vollständig aufgefüllt.'})}
 el('menuShop').addEventListener('click',showShop);
+function selectEquipment(n){
+ if(!started)return;
+ document.querySelectorAll('.equipSlot').forEach((b,i)=>b.classList.toggle('active',i===n-1));
+ if(n===1){attack(false);return}
+ if(n===2){attack(true);return}
+ if(n===3){dash();return}
+ if(n===4){gameMenu.classList.add('open');showBag();return}
+ if(n===5){gameMenu.classList.add('open');showShop();return}
+}
+for(let n=1;n<=5;n++)el('equip'+n).addEventListener('click',()=>selectEquipment(n));
+el('equipFruitName').textContent=equippedFruit.toUpperCase();
+
 
 // Safari/iPad: Doppeltippen darf die Seite nicht zoomen.
 let lastTouchEnd=0;
