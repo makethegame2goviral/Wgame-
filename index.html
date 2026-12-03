@@ -214,10 +214,17 @@ function spawnEnemy(x,z){
  box(g,0,1.4,0,.86,1.08,.48,coat);box(g,0,1.42,.25,.25,.96,.035,coatDark);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.39,12,10),enemySkin);h.position.set(0,2.23,.015);g.add(h);
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.41,10,8),enemyHair);cap.scale.y=.55;cap.position.set(0,2.52,0);g.add(cap);
- for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,7,7),black);eye.position.set(s*.13,2.25,.35);g.add(eye);const arm=box(g,s*.57,1.43,0,.28,.78,.34,coatDark);arm.rotation.z=s*.12;box(g,s*.21,.65,0,.3,.78,.34,enemyPants);box(g,s*.21,.2,.08,.34,.2,.45,enemyBoot)}
+ const arms=[],legs=[];
+ for(const s of [-1,1]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,7,7),black);eye.position.set(s*.13,2.25,.35);g.add(eye);
+  const armPivot=new THREE.Group();armPivot.position.set(s*.57,1.82,0);g.add(armPivot);
+  const arm=box(armPivot,0,-.39,0,.28,.78,.34,coatDark);arm.rotation.z=s*.12;arms.push(armPivot);
+  const legPivot=new THREE.Group();legPivot.position.set(s*.21,.92,0);g.add(legPivot);
+  box(legPivot,0,-.39,0,.3,.78,.34,enemyPants);box(legPivot,0,-.72,.08,.34,.2,.45,enemyBoot);legs.push(legPivot);
+ }
  const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.13),mat(0x241d24));hpbg.position.y=3.05;g.add(hpbg);
  const hp=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.09),mat(0x58df78));hp.position.set(0,3.05,.01);g.add(hp);
- enemies.push({g,hp,hpbg,hpval:3,max:3,hit:0,alive:true,legs:[],attackTimer:.4});
+ enemies.push({g,hp,hpbg,hpval:3,max:3,hit:0,alive:true,legs,arms,attackTimer:.4,walk:Math.random()*6.28,baseY:2.8});
 }
 [[-7,0],[7,-3],[-10,8],[10,8],[0,-10],[-14,-3],[13,1]].forEach(p=>spawnEnemy(...p));[[68,0],[82,-3],[65,8],[85,8],[75,-10],[61,-3],[88,1]].forEach(p=>spawnEnemy(...p));
 const keys={};let joyX=0,joyY=0,walkPhase=0,moveAmount=0,currentIsland=1;let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,dashCD=0,dashTime=0,dashDir=new THREE.Vector3(),energy=100,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
@@ -254,10 +261,33 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 attackCD=Math.max(0,attackCD-dt);powerCD=Math.max(0,powerCD-dt);dashCD=Math.max(0,dashCD-dt);energy=Math.min(100,energy+14*dt);if(dashTime>0){const step=Math.min(dashTime,dt);player.position.addScaledVector(dashDir,22*step);dashTime-=step;}if(punchAnim>0){punchAnim=Math.max(0,punchAnim-dt);const active=fists[punchSide];active.rotation.x=-Math.sin((.22-punchAnim)/.22*Math.PI)*1.25;active.rotation.z=(punchSide===1?-.3:.3)-Math.sin((.22-punchAnim)/.22*Math.PI)*.65;if(punchAnim===0)active.rotation.set(0,0,punchSide===1?-.3:.3)}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)el('toast').style.opacity=0}
 const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;
 const cameraForward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const cameraRight=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=new THREE.Vector3().addScaledVector(cameraForward,forward).addScaledVector(cameraRight,side);moveAmount=Math.min(1,move.length());if(move.lengthSq()>1)move.normalize();const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt; if(dashTime<=0)player.position.addScaledVector(move,speed*moveAmount);const islandCenter=currentIsland===1?0:75;player.position.x=THREE.MathUtils.clamp(player.position.x,islandCenter-20,islandCenter+20);player.position.z=THREE.MathUtils.clamp(player.position.z,-33,19);
-if(moveAmount>.04){const desired=Math.atan2(move.x,move.z);let delta=(desired-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;player.rotation.y+=delta*Math.min(1,dt*10);walkPhase+=dt*10*moveAmount}else{walkPhase+=dt*1.5;}
-for(let i=0;i<2;i++){const swing=Math.sin(walkPhase+i*Math.PI)*.42*moveAmount;legGroups[i].rotation.x=swing;fists[i].rotation.x=-swing*.55;if(moveAmount<.04){legGroups[i].rotation.x*=.8;fists[i].rotation.x*=.8}}
+if(moveAmount>.04){const desired=Math.atan2(move.x,move.z);let delta=(desired-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;player.rotation.y+=delta*Math.min(1,dt*10);walkPhase+=dt*(keys.ShiftLeft||keys.ShiftRight?14:11)*moveAmount}else{walkPhase+=dt*1.8;}
+const runFactor=(keys.ShiftLeft||keys.ShiftRight)?1.35:1;
+for(let i=0;i<2;i++){
+ const swing=Math.sin(walkPhase+i*Math.PI)*.52*moveAmount*runFactor;
+ legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,swing,14,dt);
+ if(punchAnim<=0){const armSwing=-swing*.72;fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,armSwing,13,dt);fists[i].rotation.z=THREE.MathUtils.damp(fists[i].rotation.z,(i===1?-.12:.12),12,dt)}
+}
+const locomotionBob=Math.abs(Math.sin(walkPhase*2))*.075*moveAmount;
+player.position.y+=locomotionBob*dt*5;
+if(!onGround){for(let i=0;i<2;i++){legGroups[i].rotation.x=THREE.MathUtils.damp(legGroups[i].rotation.x,i===0?-.48:.62,9,dt);if(punchAnim<=0)fists[i].rotation.x=THREE.MathUtils.damp(fists[i].rotation.x,-.42,8,dt)}}
 velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<=2.9){player.position.y=2.9;velocityY=0;onGround=true}
-for(const e of enemies){if(!e.alive)continue;const dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,d=Math.hypot(dx,dz);e.attackTimer=Math.max(0,(e.attackTimer||0)-dt);if(d<13&&d>1.65){const v=new THREE.Vector3(dx,0,dz).normalize();e.g.position.addScaledVector(v,dt*2.35);e.g.lookAt(player.position.x,e.g.position.y,player.position.z)}else if(d<=1.9&&e.attackTimer<=0){e.attackTimer=1.15;hp=Math.max(0,hp-9);toast('💥 Ein Pirat hat dich getroffen! -9 HP');refresh();if(hp<=0){hp=100;player.position.set(0,2.9,8);toast('Du bist zurück am Strand!')} }}
+for(const e of enemies){
+ if(!e.alive)continue;
+ const dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,d=Math.hypot(dx,dz);
+ e.attackTimer=Math.max(0,(e.attackTimer||0)-dt);
+ const chasing=d<13&&d>1.65;
+ if(chasing){const v=new THREE.Vector3(dx,0,dz).normalize();e.g.position.addScaledVector(v,dt*2.35);e.g.lookAt(player.position.x,e.g.position.y,player.position.z);e.walk+=dt*10}
+ else if(d>13){e.walk+=dt*1.5}
+ for(let i=0;i<2;i++){
+  const legSwing=Math.sin(e.walk+i*Math.PI)*.48*(chasing?1:.12);
+  e.legs[i].rotation.x=THREE.MathUtils.damp(e.legs[i].rotation.x,legSwing,12,dt);
+  const armTarget=d<=2.2?-.95:-Math.sin(e.walk+i*Math.PI)*.28*(chasing?1:.1);
+  e.arms[i].rotation.x=THREE.MathUtils.damp(e.arms[i].rotation.x,armTarget,10,dt);
+ }
+ e.g.position.y=e.baseY+Math.sin(time*3+e.walk)*.025;
+ if(d<=1.9&&e.attackTimer<=0){e.attackTimer=1.15;hp=Math.max(0,hp-9);toast('💥 Ein Pirat hat dich getroffen! -9 HP');refresh();if(hp<=0){hp=100;player.position.set(0,2.9,8);toast('Du bist zurück am Strand!')}}
+}
 const dockDistance=Math.hypot(player.position.x-(currentIsland===1?0:75),player.position.z+28);el('boatbtn').style.display=dockDistance<10?'block':'none';el('boatbtn').textContent='🚤 BOOT BENUTZEN';const pin=el('mapPin');if(pin)pin.style.left=currentIsland===1?'34px':'136px';
 // gentle idle and water shimmer
 ocean.position.y=-1.1+Math.sin(time*.7)*.07;
