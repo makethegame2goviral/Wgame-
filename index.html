@@ -110,14 +110,27 @@ for(let i=0;i<7;i++)box(island,0,1.3,-24-i*1.35,5,.35,1.2,wood);
 for(const x of [-2.1,2.1])box(island,x,2.4,-24, .25,2.3,.25,wood);
 // Zweite Insel und Anlegestelle
 const island2=new THREE.Group();island2.position.x=75;scene.add(island2);
-// Eigener Ozean um die zweite Insel, damit sie sichtbar von Wasser umgeben ist.
-const island2Ocean=new THREE.Mesh(new THREE.CircleGeometry(31,64),water);island2Ocean.rotation.x=-Math.PI/2;island2Ocean.position.set(75,-1.08,0);scene.add(island2Ocean);
+// Eigener Ozeanring: die zweite Insel ist eine kalte Eisinsel.
+const island2Ocean=new THREE.Mesh(new THREE.CircleGeometry(31,64),mat(0x55c9e8,.22,.12));island2Ocean.rotation.x=-Math.PI/2;island2Ocean.position.set(75,-1.08,0);scene.add(island2Ocean);
 
-const island2Base=new THREE.Mesh(new THREE.CylinderGeometry(23,26,5,64),mat(0xc9a66b));island2Base.position.y=-.2;island2.add(island2Base);
-const island2Top=new THREE.Mesh(new THREE.CylinderGeometry(22.8,23,1.3,64),mat(0x398b50));island2Top.position.y=2.15;island2.add(island2Top);
-const island2Beach=new THREE.Mesh(new THREE.CylinderGeometry(24.2,25,1.1,64),mat(0xe4c17a));island2Beach.position.y=1.25;island2.add(island2Beach);
-const island2Hill=new THREE.Mesh(new THREE.ConeGeometry(10,9,7),mat(0x246b45));island2Hill.position.set(5,6,1);island2.add(island2Hill);
-for(const [tx,tz] of [[-14,-9],[-16,6],[14,-10],[16,5],[8,15],[-8,16],[0,-17]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,4,8),mat(0x76502c));trunk.position.set(tx,4.2,tz);island2.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(2,10,8),mat(0x16865a));crown.position.set(tx,6.6,tz);crown.scale.set(1.2,.8,1);island2.add(crown)}
+const iceRock=mat(0x789eae),snow=mat(0xeaf7ff,.92),ice=mat(0x9de8f5,.24,.18),pine=mat(0x174b50),pineLight=mat(0x286b69),iceShadow=mat(0x547b8c);
+const island2Base=new THREE.Mesh(new THREE.CylinderGeometry(23,26,5,64),iceRock);island2Base.position.y=-.2;island2.add(island2Base);
+const island2Top=new THREE.Mesh(new THREE.CylinderGeometry(22.8,23,1.3,64),snow);island2Top.position.y=2.15;island2.add(island2Top);
+const island2Beach=new THREE.Mesh(new THREE.CylinderGeometry(24.2,25,1.1,64),ice);island2Beach.position.y=1.25;island2.add(island2Beach);
+// Hoher schneebedeckter Berg mit sichtbaren Eisflächen.
+const island2Hill=new THREE.Mesh(new THREE.ConeGeometry(11,13,7),iceShadow);island2Hill.position.set(5,7.2,1);island2.add(island2Hill);
+const snowCap=new THREE.Mesh(new THREE.ConeGeometry(7.5,8,7),snow);snowCap.position.set(5,10,1);island2.add(snowCap);
+for(const [tx,tz,sc] of [[-14,-9,1],[-16,6,.85],[14,-10,1.05],[16,5,.9],[8,15,.8],[-8,16,.95],[0,-17,.85]]){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,3.5,7),mat(0x594b45));trunk.position.set(tx,3.7,tz);island2.add(trunk);
+ for(let layer=0;layer<3;layer++){
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(2.15-layer*.42,3.2-layer*.3,7),layer===0?pine:pineLight);
+  crown.position.set(tx,5.1+layer*1.35,tz);crown.scale.setScalar(sc);island2.add(crown);
+  const snowLayer=new THREE.Mesh(new THREE.ConeGeometry(1.65-layer*.34,.8,7),snow);
+  snowLayer.position.set(tx,6.1+layer*1.35,tz);snowLayer.scale.setScalar(sc);island2.add(snowLayer);
+ }
+}
+// Kleine Eisblöcke am Rand der Insel.
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const shard=new THREE.Mesh(new THREE.ConeGeometry(.8+(.3*(i%3)),2.5+(i%2),5),ice);shard.position.set(Math.cos(a)*20,2.1,Math.sin(a)*20);shard.rotation.z=.12*(i%3-1);island2.add(shard)}
 for(let i=0;i<7;i++)box(island2,0,1.3,-24-i*1.35,5,.35,1.2,wood);
 for(const x of [-2.1,2.1])box(island2,x,2.4,-24,.25,2.3,.25,wood);
 function makeBoat(parent){const b=new THREE.Group();b.position.set(0,1.45,-28);parent.add(b);const hull=new THREE.Mesh(new THREE.BoxGeometry(3.2,.65,5.2),mat(0x70401f));b.add(hull);const deck=new THREE.Mesh(new THREE.BoxGeometry(2.7,.15,4.5),mat(0xb8793c));deck.position.y=.38;b.add(deck);const mast=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4,8),mat(0x4a2d19));mast.position.set(0,2.25,0);b.add(mast);const sail=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),new THREE.MeshStandardMaterial({color:0xf5e7c4,side:THREE.DoubleSide}));sail.position.set(0,2.45,.12);b.add(sail);const flag=new THREE.Mesh(new THREE.ConeGeometry(.35,.8,3),mat(0x9f202b));flag.position.set(0,4.35,0);flag.rotation.z=Math.PI/2;b.add(flag);return b}
@@ -177,10 +190,10 @@ const keys={};let joyX=0,joyY=0,walkPhase=0,moveAmount=0,currentIsland=1;let yaw
 const el=id=>document.getElementById(id);
 function toast(t){el('toast').textContent=t;el('toast').style.opacity=1;toastTimer=1.7}
 function audio(freq=240,dur=.1){if(!sound)return;try{audioCtx??=new AudioContext();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.type='sawtooth';g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
-function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill').style.width=Math.max(0,hp)+'%';el('hptext').textContent=Math.ceil(hp)+' / 100 HP';el('energyfill').style.width=energy+'%';el('energytext').textContent=Math.ceil(energy)+' / 100 ENERGY';el('xpfill').style.width=(xp/100*100)+'%';el('xptext').textContent=xp+' / 100 XP';el('coins').textContent='🪙 '+coins;el('kills').textContent='⚔ '+kills+' besiegt';el('islandname').textContent=currentIsland===1?'🌊 Starter Island':'🏝️ Palmenbucht';el('questprogress').textContent=completed?'Quest abgeschlossen! ✓':'Fortschritt: '+quest+' / 3'}
+function refresh(){el('level').textContent='LEVEL '+level+' · PIRAT';el('hpfill').style.width=Math.max(0,hp)+'%';el('hptext').textContent=Math.ceil(hp)+' / 100 HP';el('energyfill').style.width=energy+'%';el('energytext').textContent=Math.ceil(energy)+' / 100 ENERGY';el('xpfill').style.width=(xp/100*100)+'%';el('xptext').textContent=xp+' / 100 XP';el('coins').textContent='🪙 '+coins;el('kills').textContent='⚔ '+kills+' besiegt';el('islandname').textContent=currentIsland===1?'🌊 Starter Island':'🏝️ Eisinsel';el('questprogress').textContent=completed?'Quest abgeschlossen! ✓':'Fortschritt: '+quest+' / 3'}
 function reward(){coins+=75;xp+=40;completed=true;toast('QUEST ERFÜLLT! +75 COINS');audio(650,.25);while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level);audio(820,.35)}refresh()}
 function damageEnemy(e,d){e.hpval-=d;e.hit=.18;e.hp.scale.x=Math.max(0,e.hpval/e.max);e.hp.position.x=-(1-e.hp.scale.x)*.6;if(e.hpval<=0){e.alive=false;const respawnX=e.g.position.x,respawnZ=e.g.position.z;scene.remove(e.g);setTimeout(()=>spawnEnemy(respawnX,respawnZ),5000);kills++;coins+=15;xp+=18;if(!completed){quest++;if(quest>=3)reward()}while(xp>=100){xp-=100;level++;toast('LEVEL UP! LEVEL '+level)}refresh();audio(380,.12)}}
-function useBoat(){if(!started)return;const center=currentIsland===1?0:75;const nearDock=Math.hypot(player.position.x-center,player.position.z+28)<10;if(!nearDock){toast('Gehe zum Boot am Steg!');return}currentIsland=currentIsland===1?2:1;player.position.set(currentIsland===1?0:75,2.9,-17);velocityY=0;dashTime=0;yaw=0;toast(currentIsland===2?'🚤 Willkommen auf der Palmenbucht!':'🚤 Zurück zur Starter Island!');audio(620,.3);refresh()}
+function useBoat(){if(!started)return;const center=currentIsland===1?0:75;const nearDock=Math.hypot(player.position.x-center,player.position.z+28)<10;if(!nearDock){toast('Gehe zum Boot am Steg!');return}currentIsland=currentIsland===1?2:1;player.position.set(currentIsland===1?0:75,2.9,-17);velocityY=0;dashTime=0;yaw=0;toast(currentIsland===2?'🚤 Willkommen auf der Eisinsel!':'🚤 Zurück zur Starter Island!');audio(620,.3);refresh()}
 el('boatbtn').addEventListener('click',useBoat);
 function nearestEnemy(range){let best=null,dist=range;for(const e of enemies){if(!e.alive)continue;const d=player.position.distanceTo(e.g.position);if(d<dist){dist=d;best=e}}return best}
 function dash(){if(!started||dashCD>0||energy<30)return;const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;dashDir.set(0,0,0).addScaledVector(f,forward).addScaledVector(r,side);if(dashDir.lengthSq()<.01)dashDir.copy(f);dashDir.normalize();energy-=30;dashCD=.8;dashTime=.22;toast('⚡ DASH!');audio(520,.1);refresh()}
@@ -224,7 +237,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 const gameMenu=el('gameMenu'),menuInfo=el('menuInfo');
 el('gameMenuBtn').addEventListener('click',()=>{gameMenu.classList.toggle('open');menuInfo.style.display='none'});
 el('menuBack').addEventListener('click',()=>{menuInfo.style.display='none';gameMenu.classList.remove('open')});
-el('menuStats').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>📊 DEINE STATS</b><br>Level: '+level+'<br>HP: '+Math.ceil(hp)+' / 100<br>Energie: '+Math.ceil(energy)+' / 100<br>XP: '+xp+' / 100<br>Coins: '+coins+'<br>Besiegte Gegner: '+kills+'<br>Insel: '+(currentIsland===1?'Starter Island':'Palmenbucht')});
+el('menuStats').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>📊 DEINE STATS</b><br>Level: '+level+'<br>HP: '+Math.ceil(hp)+' / 100<br>Energie: '+Math.ceil(energy)+' / 100<br>XP: '+xp+' / 100<br>Coins: '+coins+'<br>Besiegte Gegner: '+kills+'<br>Insel: '+(currentIsland===1?'Starter Island':'Eisinsel')});
 el('menuBag').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🎒 RUCKSACK</b><br>🪙 Coins: '+coins+'<br>❤️ HP: '+Math.ceil(hp)+' / 100<br>⚡ Energie: '+Math.ceil(energy)+' / 100<br><span style="color:#a7f3d0">Dein Rucksack zeigt deine aktuellen Werte und Gegenstände.</span>'});
 el('menuShop').addEventListener('click',()=>{menuInfo.style.display='block';menuInfo.innerHTML='<b>🛒 PIRATEN-SHOP</b><br>❤️ HP auffüllen – 50 Coins<button type="button" id="buyHealth">KAUFEN</button><span id="shopMessage"></span>';el('buyHealth').addEventListener('click',()=>{if(coins<50){el('shopMessage').textContent='Nicht genug Coins!';return}if(hp>=100){el('shopMessage').textContent='Deine HP sind bereits voll!';return}coins-=50;hp=100;refresh();el('shopMessage').textContent='Gekauft! HP vollständig aufgefüllt.'})});
 
