@@ -48,17 +48,50 @@ for(let i=0;i<11;i++){const a=i/11*Math.PI*2;const rock=new THREE.Mesh(new THREE
 // Pirate dock
 for(let i=0;i<7;i++)box(island,0,1.3,-24-i*1.35,5,.35,1.2,wood);
 for(const x of [-2.1,2.1])box(island,x,2.4,-24, .25,2.3,.25,wood);
-// Simple 3D pirate avatar
+// Detaillierter Roblox-Piratencharakter nach der Bildvorlage
 const player=new THREE.Group();scene.add(player);player.position.set(0,2.9,8);
-const skin=mat(0xd99a68),shirt=mat(0x1e4f87),pants=mat(0x242b3a),black=mat(0x171b23),white=mat(0xf4eee1),red=mat(0xb72d36);
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.55,.65,1.25,10),shirt);body.position.y=1.55;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),skin);head.position.y=2.48;head.castShadow=true;player.add(head);
-const hat=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.16,16),black);hat.position.y=2.92;player.add(hat);const hatTop=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.42,12),black);hatTop.position.y=3.17;player.add(hatTop);
-const band=new THREE.Mesh(new THREE.TorusGeometry(.485,.055,6,16),red);band.position.y=2.88;player.add(band);
-const fists=[];for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.85,8),pants);leg.position.set(x,.85,0);player.add(leg);const armGroup=new THREE.Group();armGroup.position.set(x*2,1.95,-.05);armGroup.rotation.z=x>0?-.3:.3;const arm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.72,10),skin);arm.position.y=-.28;arm.castShadow=true;armGroup.add(arm);const fist=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),skin);fist.position.set(0,-.68,-.08);fist.scale.set(1,.82,1.15);fist.castShadow=true;armGroup.add(fist);const knuckles=new THREE.Mesh(new THREE.BoxGeometry(.27,.12,.12),mat(0xe8b08a));knuckles.position.set(0,-.72,-.25);armGroup.add(knuckles);player.add(armGroup);fists.push(armGroup)}
+const skin=mat(0xe4c99c),jacket=mat(0x68452f),jacketDark=mat(0x382a25),pants=mat(0xb8b9b5),pantsShade=mat(0x777d80),black=mat(0x171b23),red=mat(0x8e3027),hair=mat(0x542414),hairLight=mat(0x783719),metal=mat(0x87909a,.35,.65);
+box(player,0,1.52,0,.98,1.25,.56,jacket);box(player,0,1.56,.292,.28,1.12,.035,jacketDark);
+for(const s of [-1,1]){
+ box(player,s*.31,1.57,.31,.25,1.12,.045,jacket);
+ const lapel=box(player,s*.19,2.03,.34,.23,.38,.09,jacketDark);lapel.rotation.z=s*.28;
+ for(let i=0;i<3;i++){const button=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),metal);button.position.set(s*.36,1.84-i*.28,.365);player.add(button)}
+ const leg=new THREE.Group();leg.position.set(s*.27,.66,0);player.add(leg);
+ const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.78,8),pants);thigh.position.y=.12;leg.add(thigh);
+ box(leg,0,-.22,.015,.43,.22,.38,pantsShade);box(leg,0,-.49,.12,.48,.22,.62,black);box(leg,0,-.02,.224,.025,.55,.012,mat(0x85898a));
+}
+box(player,0,.99,.31,.86,.16,.12,black);box(player,0,.99,.38,.18,.18,.08,mat(0xffc247));
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.17,.18,.25,10),skin);neck.position.y=2.23;player.add(neck);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.48,16,14),skin);head.scale.set(1.02,1.08,.88);head.position.set(0,2.62,.02);head.castShadow=true;player.add(head);
+for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),black);eye.position.set(s*.16,2.67,.435);eye.scale.set(1,.8,.45);player.add(eye);const brow=box(player,s*.16,2.79,.44,.17,.055,.035,black);brow.rotation.z=s*.18}
+const mouth=box(player,0,2.42,.438,.23,.035,.025,jacketDark);mouth.rotation.z=-.08;
+const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),hair);hairCap.scale.set(1.08,.68,.94);hairCap.position.set(0,2.98,-.015);player.add(hairCap);
+for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const tuft=new THREE.Mesh(new THREE.ConeGeometry(.16,.48,6),i%2?hair:hairLight);tuft.position.set(Math.cos(a)*.34,3.12+.12*(i%3),Math.sin(a)*.29);tuft.rotation.z=Math.cos(a)*-.55;tuft.rotation.x=Math.sin(a)*.5;player.add(tuft)}
+for(let i=0;i<4;i++){const fringe=new THREE.Mesh(new THREE.ConeGeometry(.13,.5,6),i%2?hairLight:hair);fringe.position.set(-.27+i*.18,2.9,.37);fringe.rotation.x=-1.05;fringe.rotation.z=-.18+i*.12;player.add(fringe)}
+const fists=[];for(const s of [-1,1]){
+ const shoulder=box(player,s*.69,2.02,0,.58,.48,.72,jacketDark);shoulder.rotation.z=s*.12;
+ const armor=box(player,s*.69,2.19,-.015,.54,.22,.68,mat(0x302b31));armor.rotation.z=s*.12;
+ for(let k=0;k<3;k++){const stripe=box(player,s*.69,2.27-k*.09,.34,.48,.035,.035,mat(k===1?0x76616a:0x51434a));stripe.rotation.z=s*.12}
+ const armGroup=new THREE.Group();armGroup.position.set(s*.83,1.83,.03);armGroup.rotation.z=s>0?-.12:.12;
+ const sleeve=box(armGroup,0,-.28,0,.43,.72,.48,jacket);sleeve.rotation.z=s*.08;
+ box(armGroup,0,-.59,.015,.42,.16,.46,jacketDark);
+ const hand=new THREE.Mesh(new THREE.BoxGeometry(.32,.3,.3),skin);hand.position.set(0,-.78,.02);hand.castShadow=true;armGroup.add(hand);
+ for(let k=0;k<3;k++)box(armGroup,0,-.22+k*.13,.245,.35,.025,.018,jacketDark);
+ player.add(armGroup);fists.push(armGroup);
+}
 let punchSide=0,punchAnim=0;
 const enemies=[];const enemyMat=mat(0x9d3e31),enemySkin=mat(0xb97b52),enemyPants=mat(0x3b2931);
-function spawnEnemy(x,z){const g=new THREE.Group();g.position.set(x,2.8,z);scene.add(g);const b=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,1.15,9),enemyMat);b.position.y=1.4;b.castShadow=true;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.39,12,10),enemySkin);h.position.y=2.25;g.add(h);const legs=[];for(const dx of [-.22,.22]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.75,7),enemyPants);l.position.set(dx,.72,0);g.add(l);legs.push(l)}const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.13),mat(0x241d24));hpbg.position.y=3.05;g.add(hpbg);const hp=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.09),mat(0x58df78));hp.position.set(0,3.05,.01);g.add(hp);enemies.push({g,hp,hpbg,hpval:3,max:3,hit:0,alive:true,legs})}
+function spawnEnemy(x,z){
+ const g=new THREE.Group();g.position.set(x,2.8,z);scene.add(g);
+ const coat=mat(0x69402c),coatDark=mat(0x382923),enemyHair=mat(0x34251f),enemyBoot=mat(0x27232a);
+ box(g,0,1.4,0,.86,1.08,.48,coat);box(g,0,1.42,.25,.25,.96,.035,coatDark);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.39,12,10),enemySkin);h.position.set(0,2.23,.015);g.add(h);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.41,10,8),enemyHair);cap.scale.y=.55;cap.position.set(0,2.52,0);g.add(cap);
+ for(const s of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,7,7),black);eye.position.set(s*.13,2.25,.35);g.add(eye);const arm=box(g,s*.57,1.43,0,.28,.78,.34,coatDark);arm.rotation.z=s*.12;box(g,s*.21,.65,0,.3,.78,.34,enemyPants);box(g,s*.21,.2,.08,.34,.2,.45,enemyBoot)}
+ const hpbg=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.13),mat(0x241d24));hpbg.position.y=3.05;g.add(hpbg);
+ const hp=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.09),mat(0x58df78));hp.position.set(0,3.05,.01);g.add(hp);
+ enemies.push({g,hp,hpbg,hpval:3,max:3,hit:0,alive:true,legs:[]});
+}
 [[-7,0],[7,-3],[-10,8],[10,8],[0,-10],[-14,-3],[13,1]].forEach(p=>spawnEnemy(...p));
 const keys={};let yaw=0,pitch=.22,started=false,attackCD=0,powerCD=0,hp=100,xp=0,level=1,coins=0,kills=0,quest=0,completed=false,velocityY=0,onGround=true,toastTimer=0,sound=true,audioCtx=null;
 const el=id=>document.getElementById(id);
