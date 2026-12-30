@@ -1,1 +1,45 @@
-
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#071b18" />
+  <title>Swipe Soccer — Prototype</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <canvas id="scene"></canvas>
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark">S</span><div><strong>SWIPE SOCCER</strong><small>FREE KICK LAB</small></div></div>
+      <div class="level">LEVEL <b>01</b></div>
+    </div>
+    <section class="mission">
+      <span class="eyebrow">CHALLENGE 01</span>
+      <h1>Find the top corner.</h1>
+      <p>Wische über das Spielfeld, um die Schussrichtung festzulegen.</p>
+    </section>
+    <div class="status" id="status">Spieler wird geladen …</div>
+    <div class="bottom-panel">
+      <div class="hint"><span class="hint-dot"></span><span id="hint">Über den Ball wischen und loslassen</span></div>
+      <div class="actions">
+        <button id="animBtn" class="secondary">Animation testen</button>
+        <button id="resetBtn" class="secondary">Neu starten</button>
+        <button id="shootBtn" class="primary">SCHIESSEN <span>↗</span></button>
+      </div>
+      <div class="footer"><span>5 SCHÜSSE</span><span id="shots">5 übrig</span><span id="clipName">ANIMATION: —</span></div>
+    </div>
+    <div class="crosshair" id="crosshair">+</div>
+    <div class="toast" id="toast"></div>
+  </main>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
